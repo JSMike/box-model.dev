@@ -1,6 +1,6 @@
 import { css, html } from 'react-strict-dom';
 import { CloseControl } from '../close-control';
-import { spaceTokens, toastTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { spaceTokens, toastTokens, typographyTokens } from '../tokens.stylex';
 
 export type ToastVariant = 'default' | 'success' | 'warning' | 'danger' | 'info';
 

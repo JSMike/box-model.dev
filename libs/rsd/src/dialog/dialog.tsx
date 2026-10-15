@@ -6,7 +6,7 @@ import {
   shadowTokens,
   spaceTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export interface DialogProps {
   open: boolean;

@@ -1,8 +1,18 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
-import { inputTokens, motionTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
 
-export interface InputProps {
+export interface InputProps extends Pick<
+  ComponentProps<typeof html.input>,
+  | 'id'
+  | 'name'
+  | 'maxLength'
+  | 'autoComplete'
+  | 'aria-label'
+  | 'aria-describedby'
+  | 'aria-invalid'
+  | 'onKeyDown'
+> {
   value?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -65,17 +75,21 @@ export function Input({
   readOnly,
   fullwidth,
   onChange,
+  ...controlProps
 }: InputProps) {
   return (
     <html.div style={[styles.wrapper, fullwidth && styles.fullwidth]}>
       <html.input
+        {...controlProps}
         type="text"
         value={value}
         placeholder={placeholder}
         disabled={disabled}
         readOnly={readOnly}
         style={styles.control}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange?.(event.target.value)}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          onChange?.(event.target.value)
+        }
       />
     </html.div>
   );

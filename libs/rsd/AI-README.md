@@ -23,7 +23,7 @@ React Strict DOM component library providing cross-platform UI components for we
 ```tsx
 // libs/rsd/src/<component>/<component>.tsx
 import { css, html } from 'react-strict-dom';
-import { componentTokens } from '../tokens/tokens.stylex';
+import { componentTokens } from '../tokens.stylex';
 
 export interface ComponentProps {
   children: React.ReactNode;

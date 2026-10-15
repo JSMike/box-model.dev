@@ -142,6 +142,10 @@ export default defineConfig(() => ({
               };
               return acc;
             }, {
+              '.': {
+                types: './index.d.ts',
+                default: './index.js'
+              },
               './package.json': {
                 default: './package.json'
               },

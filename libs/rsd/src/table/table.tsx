@@ -5,7 +5,7 @@ import {
   tableTokens,
   spaceTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type ZebraMode = 'none' | 'surface' | 'border' | 'padding' | 'content' | 'margin';
 

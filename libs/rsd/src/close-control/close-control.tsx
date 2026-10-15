@@ -4,7 +4,7 @@
  * Lightweight dismiss button for overlays and banners.
  */
 import { css, html } from 'react-strict-dom';
-import { closeControlTokens, motionTokens } from '../tokens/tokens.stylex';
+import { closeControlTokens, motionTokens } from '../tokens.stylex';
 
 export interface CloseControlProps {
   /** Accessible label for the control */

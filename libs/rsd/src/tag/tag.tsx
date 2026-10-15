@@ -9,7 +9,7 @@ import {
   tagTokens,
   typographyRolesTokens,
   sizeTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type TagVariant = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
