@@ -67,6 +67,7 @@ Generated: 2026-07-25
 
 | ID                          | Title                                                               | Completed  |
 | --------------------------- | ------------------------------------------------------------------- | ---------- |
+| [BOX-66](./BOX-66/issue.md) | SVG DiceFace for Toy Box | 2026-10-16 |
 | [BOX-65](./BOX-65/issue.md) | Support local RSD consumption in Toy Box | 2026-10-15 |
 | [BOX-52](./BOX-52/issue.md) | Write AI-Workflow methodology blog post from LM-44 and starter repo | 2026-02-06 |
 | [BOX-51](./BOX-51/issue.md) | Migrate deprecated SafeAreaView usage to safe-area-context          | 2026-01-25 |
