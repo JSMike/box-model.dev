@@ -8,6 +8,14 @@ import * as DialogStories from './dialog.stories';
 
 Modal dialog surface with header, body, and optional footer actions.
 
+On the web, opening moves focus into the dialog, keeps Tab navigation inside it,
+and makes background content inert. Escape requests closure independently of
+`noBackdropClose`; closing restores the trigger's focus and page scrolling.
+The body is a named keyboard-focusable region and scrolls when content exceeds the available height, keeping the header
+and footer accessible. The dialog stays inside its parent tree so it also works
+inside a fullscreen element. Native hosts use a separate lifecycle adapter;
+browser focus behavior is not a claim of native modal support.
+
 <Source
   dark={true}
   format="dedent"

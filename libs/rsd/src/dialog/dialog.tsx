@@ -1,6 +1,8 @@
 import { css, html } from 'react-strict-dom';
+import { useEffect, useRef } from 'react';
 import { Button } from '../button';
 import { CloseControl } from '../close-control';
+import { activateModal } from './modal-lifecycle';
 import {
   dialogTokens,
   shadowTokens,
@@ -47,12 +49,16 @@ const styles = css.create({
     borderRadius: 0,
     width: dialogTokens.width,
     maxWidth: dialogTokens.maxWidth,
+    maxHeight: '100%',
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
     gap: dialogTokens.gap,
   },
   header: {
     display: 'flex',
+    flexDirection: 'row',
+    flexShrink: 0,
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: dialogTokens.gap,
@@ -69,6 +75,8 @@ const styles = css.create({
     fontWeight: typographyTokens.fontWeightSemibold,
   },
   body: {
+    minHeight: 0,
+    overflowY: 'auto',
     paddingTop: spaceTokens.scale150,
     paddingBottom: spaceTokens.scale150,
     paddingLeft: spaceTokens.scale250,
@@ -81,6 +89,8 @@ const styles = css.create({
     paddingLeft: spaceTokens.scale250,
     paddingRight: spaceTokens.scale250,
     display: 'flex',
+    flexDirection: 'row',
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: dialogTokens.footerGap,
@@ -102,6 +112,14 @@ export function Dialog({
   onClose,
   children,
 }: DialogProps) {
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (open && panel.current) {
+      return activateModal(panel.current, () => close.current?.());
+    }
+  }, [open]);
   if (!open) {
     return null;
   }
@@ -115,6 +133,8 @@ export function Dialog({
   return (
     <html.div style={styles.overlay} role="none" onClick={handleBackdropClick}>
       <html.div
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
         aria-modal={true}
         aria-label={title}
@@ -123,12 +143,25 @@ export function Dialog({
       >
         {(title || showCloseControl) && (
           <html.div style={styles.header}>
-            {title ? <html.h2 style={styles.title}>{title}</html.h2> : <html.span style={styles.spacer} />}
-            {showCloseControl ? <CloseControl label="Close dialog" onClose={onClose} /> : null}
+            {title ? (
+              <html.h2 style={styles.title}>{title}</html.h2>
+            ) : (
+              <html.span style={styles.spacer} />
+            )}
+            {showCloseControl ? (
+              <CloseControl label="Close dialog" onClose={onClose} />
+            ) : null}
           </html.div>
         )}
 
-        <html.div style={styles.body}>{body ?? children}</html.div>
+        <html.div
+          role="region"
+          aria-label={title ? `${title} content` : 'Dialog content'}
+          tabIndex={0}
+          style={styles.body}
+        >
+          {body ?? children}
+        </html.div>
 
         {(footer || primaryActionLabel) && (
           <html.div style={styles.footer}>
