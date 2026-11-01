@@ -6,6 +6,14 @@ This project follows [Semantic Versioning](https://semver.org/). While the packa
 minor releases may include breaking public API changes. Patch releases preserve compatibility
 within the current minor release.
 
+## 0.0.2 - Unreleased
+
+### Fixed
+
+- Let `terminal-box` use its natural host height by default so it retains its minimum surface
+  height without overflowing stacked layouts. Consumers can continue to opt into a fixed or
+  percentage height through their own styles.
+
 ## 0.0.1 - 2026-07-26
 
 Initial public release of Box Model UI's Lit-based, framework-agnostic web component library.

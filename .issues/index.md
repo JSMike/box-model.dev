@@ -6,13 +6,13 @@ Generated: 2026-07-25
 
 ### In Progress
 
-| ID                          | Title                                               | Complexity | Blocked By |
-| --------------------------- | --------------------------------------------------- | ---------- | ---------- |
-| [BOX-41](./BOX-41/issue.md) | Align RSD screens/components with web reference     | low/medium | -          |
-| [BOX-39](./BOX-39/issue.md) | Fix RSD strict-dom type errors                      | low/medium | -          |
-| [BOX-37](./BOX-37/issue.md) | Configure Expo web for React Strict DOM             | low/medium | -          |
-| [BOX-35](./BOX-35/issue.md) | Mirror remaining web components into @box-model/rsd | low/medium | BOX-22     |
-| [BOX-16](./BOX-16/issue.md) | Issue tracking & task orchestration structure       | high       | -          |
+| ID                          | Title                                                | Complexity | Blocked By |
+| --------------------------- | ---------------------------------------------------- | ---------- | ---------- |
+| [BOX-41](./BOX-41/issue.md) | Align RSD screens/components with web reference      | low/medium | -          |
+| [BOX-39](./BOX-39/issue.md) | Fix RSD strict-dom type errors                       | low/medium | -          |
+| [BOX-37](./BOX-37/issue.md) | Configure Expo web for React Strict DOM              | low/medium | -          |
+| [BOX-35](./BOX-35/issue.md) | Mirror remaining web components into @box-model/rsd  | low/medium | BOX-22     |
+| [BOX-16](./BOX-16/issue.md) | Issue tracking & task orchestration structure        | high       | -          |
 
 ### Ready
 
@@ -50,6 +50,7 @@ Generated: 2026-07-25
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-65](./BOX-65/issue.md) | Let terminal-box size naturally in stacked layouts     | low         | -   |
 | [BOX-64](./BOX-64/issue.md) | Ship an agent skill with @box-model/web                | medium      | -   |
 | [BOX-62](./BOX-62/issue.md) | Establish crisp offset shadows as a surface primitive  | medium      | -   |
 | [BOX-63](./BOX-63/issue.md) | Refresh Vite showcase with Box Model surfaces          | medium      | -   |

@@ -1,6 +1,6 @@
 {
   "name": "@box-model/web",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Accessible, framework-agnostic web components for the Box Model design system.",
   "type": "module",
   "module": "./index.js",
