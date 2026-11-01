@@ -50,6 +50,7 @@ Generated: 2026-07-25
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-68](./BOX-68/issue.md) | RSD Button refs and dialog-trigger accessibility        | low         | -   |
 | [BOX-67](./BOX-67/issue.md) | Browser Dialog focus and viewport behavior             | medium      | -   |
 | [BOX-64](./BOX-64/issue.md) | Ship an agent skill with @box-model/web                | medium      | -   |
 | [BOX-62](./BOX-62/issue.md) | Establish crisp offset shadows as a surface primitive  | medium      | -   |

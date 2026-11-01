@@ -12,7 +12,7 @@ const meta: Docs = {
     },
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'ghost'],
+      options: ['primary', 'secondary', 'ghost', 'navigation'],
       description: 'Visual style',
     },
     size: {
@@ -42,7 +42,7 @@ const meta: Docs = {
         type: 'ButtonVariant',
         description: 'Visual style.',
         defaultValue: 'primary',
-        options: ['primary', 'secondary', 'ghost'],
+        options: ['primary', 'secondary', 'ghost', 'navigation'],
       },
       size: {
         type: 'ButtonSize',
@@ -65,4 +65,8 @@ type Story = StoryObj<typeof Button>;
 
 export const Canvas: Story = {
   render: ({ label, ...args }) => <Button {...args}>{label}</Button>,
+};
+
+export const Navigation: Story = {
+  args: { variant: 'navigation', children: 'Room menu' },
 };
