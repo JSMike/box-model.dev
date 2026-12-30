@@ -60,6 +60,20 @@ assert.ok(
   'The packaged stylesheet is unexpectedly empty.'
 );
 
+// Render with production React, which rejects components built with development JSX.
+process.env.NODE_ENV = 'production';
+const { createElement } = await import('react');
+const { renderToStaticMarkup } = await import('react-dom/server');
+const rsd = await import(path.join(packageRoot, 'index.js'));
+const markup = renderToStaticMarkup(
+  createElement(rsd.Dialog, {
+    open: true,
+    title: 'Packed dialog',
+    primaryActionLabel: 'Packed action',
+  })
+);
+assert.match(markup, /Packed dialog.*Packed action/s);
+
 const consumerRoot = await mkdtemp(
   path.join(os.tmpdir(), 'box-model-rsd-package-')
 );
@@ -75,29 +89,48 @@ try {
   const consumerEntry = path.join(consumerRoot, 'main.ts');
   await writeFile(
     consumerEntry,
-    "import '@box-model/rsd/styles';\nimport { Button } from '@box-model/rsd/button';\nvoid Button;\n"
+    `import '@box-model/rsd/styles';
+import { Button, Dialog } from '@box-model/rsd';
+import type { DialogProps } from '@box-model/rsd';
+import { Button as ButtonEntry } from '@box-model/rsd/button';
+const props: DialogProps = { open: true };
+void [Button === ButtonEntry, Dialog, props];
+`
   );
 
-  const typeCheck = ts.createProgram(
-    [consumerEntry, path.join(workspaceRoot, 'node_modules/vite/client.d.ts')],
-    {
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      noEmit: true,
-      skipLibCheck: true,
-      target: ts.ScriptTarget.ES2022,
-    }
+  await writeFile(
+    path.join(consumerRoot, 'package.json'),
+    '{ "type": "module" }\n'
   );
-  const diagnostics = ts.getPreEmitDiagnostics(typeCheck);
-  assert.equal(
-    diagnostics.length,
-    0,
-    ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-      getCanonicalFileName: (fileName) => fileName,
-      getCurrentDirectory: () => consumerRoot,
-      getNewLine: () => '\n',
-    })
-  );
+  for (const [module, moduleResolution] of [
+    [ts.ModuleKind.ESNext, ts.ModuleResolutionKind.Bundler],
+    [ts.ModuleKind.NodeNext, ts.ModuleResolutionKind.NodeNext],
+  ]) {
+    const typeCheck = ts.createProgram(
+      [
+        consumerEntry,
+        path.join(workspaceRoot, 'node_modules/vite/client.d.ts'),
+      ],
+      {
+        module,
+        moduleResolution,
+        noEmit: true,
+        skipLibCheck: true,
+        strict: true,
+        target: ts.ScriptTarget.ES2022,
+      }
+    );
+    const diagnostics = ts.getPreEmitDiagnostics(typeCheck);
+    assert.equal(
+      diagnostics.length,
+      0,
+      ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+        getCanonicalFileName: (fileName) => fileName,
+        getCurrentDirectory: () => consumerRoot,
+        getNewLine: () => '\n',
+      })
+    );
+  }
 
   await build({
     root: consumerRoot,

@@ -1,5 +1,6 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
+import type { UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import dts from 'vite-plugin-dts';
@@ -11,6 +12,7 @@ import babelConfig from './babel.config.js';
 const webOnlyExtensions = ['.web.js', '.web.jsx', '.web.ts', '.web.tsx'];
 
 const srcDir = path.resolve(import.meta.dirname, 'src');
+const outDir = path.resolve(import.meta.dirname, '../../dist/libs/rsd');
 const entryDirectories = fs
   .readdirSync(srcDir, { withFileTypes: true })
   .filter(
@@ -46,7 +48,26 @@ const isReactModule = (id: string) => {
   return reactChunkMatchers.some((match) => normalizedId.includes(match));
 };
 
-export default defineConfig(() => ({
+// Name each file in full. `./button` in the root types would otherwise resolve to button.js,
+// which has no types, and Node's own resolution accepts only full paths.
+const completeTypeImports = (filePath: string, content: string) => ({
+  content: content.replace(
+    /(\bfrom |\bimport\()(['"])(\.{1,2}\/[^'"]+)\2/g,
+    (_match, keyword: string, quote: string, specifier: string) => {
+      const source = path.resolve(
+        srcDir,
+        path.relative(outDir, path.dirname(filePath)),
+        specifier
+      );
+      const suffix = fs.existsSync(path.join(source, 'index.ts'))
+        ? '/index.js'
+        : '.js';
+      return `${keyword}${quote}${specifier}${suffix}${quote}`;
+    }
+  ),
+});
+
+const config: UserConfig = {
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/libs/rsd',
   css: {
@@ -110,17 +131,13 @@ export default defineConfig(() => ({
       closeBundle() {
         // Native keeps html/css calls intact. Metro compiles TypeScript/JSX and
         // react-strict-dom resolves its native runtime and runtime styling.
-        fs.cpSync(
-          srcDir,
-          path.resolve(import.meta.dirname, '../../dist/libs/rsd/native'),
-          {
-            recursive: true,
-            filter: (source) =>
-              fs.statSync(source).isDirectory() ||
-              (/\.tsx?$/.test(source) &&
-                !/\.(spec|test|stories|web)\./.test(source)),
-          }
-        );
+        fs.cpSync(srcDir, path.join(outDir, 'native'), {
+          recursive: true,
+          filter: (source) =>
+            fs.statSync(source).isDirectory() ||
+            (/\.tsx?$/.test(source) &&
+              !/\.(spec|test|stories|web)\./.test(source)),
+        });
       },
     },
     react(),
@@ -136,13 +153,14 @@ export default defineConfig(() => ({
       entryRoot: 'src',
       tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'),
       pathsToAliases: false,
+      beforeWriteFile: completeTypeImports,
     }),
   ],
   ssr: {
     noExternal: ['react-strict-dom'],
   },
   build: {
-    outDir: '../../dist/libs/rsd',
+    outDir,
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
@@ -244,4 +262,11 @@ export default defineConfig(() => ({
       ),
     },
   },
-}));
+};
+
+export default defineConfig(({ command }) => {
+  // React's production build has no development JSX runtime, so a package built
+  // with NODE_ENV=development or test would crash there.
+  if (command === 'build') process.env.NODE_ENV = 'production';
+  return config;
+});
