@@ -84,7 +84,8 @@ export class OverlayName implements ReactiveController {
 
 function isHeading(element: Element) {
   // With another role, such as `tab`, an `h2` is not a heading to assistive technology.
-  const role = element.getAttribute('role')?.trim();
+  const roles = element.getAttribute('role')?.toLowerCase();
+  const [role] = roles?.match(/\S+/) ?? [];
   return role ? role === 'heading' : /^h[1-6]$/.test(element.localName);
 }
 

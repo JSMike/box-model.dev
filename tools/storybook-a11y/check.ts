@@ -190,8 +190,8 @@ async function checkAxe(page: Page, report: Report) {
 }
 
 async function checkFocus(page: Page, report: Report, scope: string) {
-  const { stops } = await tabThrough(page, 'Tab', { measure: true });
-  await checkReach(page, report, scope, 'Tab');
+  const { stops, exits } = await tabThrough(page, 'Tab', { measure: true });
+  await checkReach(page, report, scope, 'Tab', exits);
   for (const { name, indicator = 0 } of stops) {
     checked.focusStops++;
     if (!(indicator >= 1)) {
@@ -200,17 +200,20 @@ async function checkFocus(page: Page, report: Report, scope: string) {
     }
   }
 
-  await tabThrough(page, 'Shift+Tab');
-  await checkReach(page, report, scope, 'Shift+Tab');
+  const back = await tabThrough(page, 'Shift+Tab');
+  await checkReach(page, report, scope, 'Shift+Tab', back.exits);
 }
 
-/** Reports the controls that the last `tabThrough` did not visit. */
+/** The last `tabThrough` must have visited every control. Only an overlay may keep the focus. */
 async function checkReach(
   page: Page,
   report: Report,
   scope: string,
-  key: string
+  key: string,
+  exits: number
 ) {
+  if (!exits && scope !== OVERLAY) report(`${key} does not leave the page`);
+
   const skipped = await page.evaluate((selector) => {
     const controls = (root: Element | ShadowRoot): Element[] =>
       Array.from(root.querySelectorAll('*')).flatMap((element) => [
@@ -303,14 +306,6 @@ async function tabThrough(page: Page, key: string, { measure = false } = {}) {
  * outline around the element.
  */
 async function measureFocusIndicator(page: Page) {
-  // Tab selects the text in a field, which would count as an indicator. Email and number fields have
-  // no script access to their selection, but the arrow key clears it in all of them.
-  const isField = await page.evaluate(() =>
-    globalThis.focusStop.matches(
-      'textarea, input:not([type="radio"], [type="checkbox"], [type="range"])'
-    )
-  );
-  if (isField) await page.keyboard.press('ArrowRight');
   const box = await page.evaluate(() => {
     globalThis.focusStop.scrollIntoView({ block: 'nearest' });
     const { x, y, width, height } =
