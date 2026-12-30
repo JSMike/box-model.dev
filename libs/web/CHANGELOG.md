@@ -14,17 +14,22 @@ within the current minor release.
 
 ### Changed
 
-- One focus indicator for all controls: a ring in `--box-model-focus-ring` with a gap in
-  `--box-model-focus-shadow`. It stands out on dark surfaces and colored banners, where the old ring
-  and glow did not. `button-box` and `link-box` show it for keyboard focus only, not after a click.
-- The default `banner-box` has a slightly lighter background and dark text in both themes.
+- Buttons, links, toggles, toolbars and close controls share one focus indicator: a ring in
+  `--box-model-focus-ring` with a gap in `--box-model-focus-shadow`. It stands out on dark surfaces
+  and colored banners, where the old ring and glow did not. Text fields and selects use a solid ring
+  in `--box-model-border-focus`. The `theme.focus-ring` mixin applies the shared one elsewhere.
+- `button-box` and `link-box` show the ring for keyboard focus only, not after a click.
+- The margin layer has a slightly lighter background and dark text in both themes. This affects the
+  default `banner-box`, `theme.box-model-margin-container` and `--box-model-margin-*`.
 
 ### Fixed
 
 - Name `dialog-box` and `drawer-box` after their heading. They opened without an accessible name
   ([#4](https://github.com/JSMike/box-model.dev/issues/4)).
 - Raise the contrast of default banner text, danger text and the downward `stat-box` trend to WCAG
-  AA.
+  AA. `--box-model-text-danger` is much lighter in the dark theme.
+- Keep the focus ring on `aria-disabled` buttons and links, which Tab still reaches, and show a focus
+  outline on text fields and selects in forced-colors mode.
 
 - Let `terminal-box` use its natural host height by default so it retains its minimum surface
   height without overflowing stacked layouts. Consumers can continue to opt into a fixed or

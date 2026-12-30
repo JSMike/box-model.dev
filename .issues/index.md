@@ -49,6 +49,7 @@ Generated: 2026-12-29
 | [BOX-70](./BOX-70/issue.md) | Add a cross-platform RSD runtime theme provider    | high       | high     | -          |
 | [BOX-75](./BOX-75/issue.md) | Close native gaps in RSD components                | high       | medium   | -          |
 | [BOX-76](./BOX-76/issue.md) | Finish package and test command cleanup            | medium     | medium   | -          |
+| [BOX-77](./BOX-77/issue.md) | Close remaining tooltip and modal a11y gaps        | medium     | medium   | -          |
 
 ### Review
 

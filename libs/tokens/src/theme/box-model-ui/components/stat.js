@@ -2,7 +2,7 @@ export default {
   stat: {
     padding: { $value: '{space.scale.200}' },
     gap: { $value: '{space.stack.base}' },
-    background: { $value: '{color.background.sunken}' },
+    background: { $value: '{color.background.surface}' },
     border: { $value: '{color.border.subtle}' },
     borderWidth: { $value: '{size.borderWidth.hairline}' },
     borderRadius: { $value: '{size.radius.none}' },

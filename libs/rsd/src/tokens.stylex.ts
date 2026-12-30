@@ -722,7 +722,7 @@ export const spaceTokens = css.defineVars({
 });
 
 export const statTokens = css.defineVars({
-  background: '#6c6c6c',
+  background: '#4a4a4a',
   border: '#e4c482',
   borderRadius: '0rem',
   borderWidth: '1px',
@@ -948,7 +948,7 @@ export const themeTokens = css.defineVars({
   boxModelUiComponentSkeletonBorderRadius: '0rem',
   boxModelUiComponentSkeletonHeight: '1rem',
   boxModelUiComponentSkeletonShimmer: '#4a4a4a',
-  boxModelUiComponentStatBackground: '#6c6c6c',
+  boxModelUiComponentStatBackground: '#4a4a4a',
   boxModelUiComponentStatBorder: '#e4c482',
   boxModelUiComponentStatBorderRadius: '0rem',
   boxModelUiComponentStatBorderWidth: '1px',

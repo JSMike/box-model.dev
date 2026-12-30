@@ -124,7 +124,7 @@ export function Drawer({
   open,
   placement = 'right',
   title,
-  'aria-label': label = title,
+  'aria-label': explicitLabel,
   body,
   actions,
   noBackdropClose,
@@ -135,6 +135,7 @@ export function Drawer({
   children,
 }: DrawerProps) {
   const panel = useModal(open, onClose);
+  const label = explicitLabel?.trim() || title;
   if (!open) {
     return null;
   }

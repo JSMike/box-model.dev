@@ -43,7 +43,7 @@ const styles = css.create({
     backgroundColor: colorBorderTokens.default,
   },
   check: {
-    color: colorTextTokens.primary,
+    color: colorTextTokens.inverse,
     fontSize: '0.75rem',
     lineHeight: 1,
   },

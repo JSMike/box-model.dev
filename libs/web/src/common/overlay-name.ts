@@ -1,37 +1,74 @@
+import type { ReactiveController, ReactiveControllerHost } from 'lit';
+
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
 
+type OverlayHost = ReactiveControllerHost & {
+  /** Explicit accessible name. */
+  label: string;
+  renderRoot: HTMLElement | DocumentFragment;
+};
+
 /**
- * Name a native dialog after its slotted heading, or after an explicit label.
+ * Names the native dialog in a component after its slotted heading, or after an explicit label.
  *
  * `aria-labelledby` IDs cannot leave the shadow root, so the heading is referenced as an element.
  * `aria-label` repeats its text for browsers and test tools that do not read element references.
  */
-export function nameOverlay(
-  dialog: HTMLDialogElement | undefined,
-  headingSlot: HTMLSlotElement | undefined,
-  label: string
-) {
-  if (!dialog) return;
+export class OverlayName implements ReactiveController {
+  /** Frameworks edit or replace a heading inside its wrapper without a `slotchange`. */
+  private readonly changes = new MutationObserver(() => this.update());
 
-  const slotted = headingSlot?.assignedElements({ flatten: true }) ?? [];
-  const heading = slotted
-    .map((element) =>
-      element.matches(HEADING) ? element : element.querySelector(HEADING)
-    )
-    .find((element) => element !== null);
-  const sources = label ? [] : heading ? [heading] : slotted;
-  const name =
-    label ||
-    sources
-      .map(({ textContent }) => textContent)
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  dialog.ariaLabelledByElements = sources.length ? sources : null;
-  if (name) {
-    dialog.setAttribute('aria-label', name);
-  } else {
-    dialog.removeAttribute('aria-label');
+  constructor(
+    private readonly host: OverlayHost,
+    private readonly headingSlot: string
+  ) {
+    host.addController(this);
   }
+
+  hostUpdated() {
+    this.update();
+  }
+
+  /** Call when the content of the heading slot changes. */
+  update() {
+    const { renderRoot, label } = this.host;
+    const dialog = renderRoot.querySelector('dialog');
+    const slotted =
+      renderRoot
+        .querySelector<HTMLSlotElement>(`slot[name="${this.headingSlot}"]`)
+        ?.assignedElements({ flatten: true }) ?? [];
+
+    this.changes.disconnect();
+    for (const element of slotted) {
+      this.changes.observe(element, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    const explicit = label?.trim();
+    const headings = slotted.flatMap((element) =>
+      element.matches(HEADING)
+        ? [element]
+        : Array.from(element.querySelectorAll(HEADING))
+    );
+    const heading = headings.find(text) ?? headings[0];
+    const name =
+      explicit ||
+      (heading ? text(heading) : slotted.map(text).join(' ').trim());
+
+    if (!dialog) return;
+    // The reference would win over an explicit label.
+    dialog.ariaLabelledByElements = heading && !explicit ? [heading] : null;
+    if (name) {
+      dialog.setAttribute('aria-label', name);
+    } else {
+      dialog.removeAttribute('aria-label');
+    }
+  }
+}
+
+function text(element: Element) {
+  return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
 }

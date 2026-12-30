@@ -46,7 +46,8 @@ input-box {
   textarea:focus,
   select:focus {
     border-color: var(--input-border-color-focus);
-    outline: none;
+    /* Forced colors removes the shadow and shows this outline instead. */
+    outline: 2px solid transparent;
     box-shadow: var(--input-focus-shadow);
   }
 

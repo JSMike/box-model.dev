@@ -65,12 +65,4 @@ link-box {
     pointer-events: none;
     text-decoration: none;
   }
-
-  a:disabled,
-  a[aria-disabled='true'],
-  button:disabled,
-  button[aria-disabled='true'] {
-    outline: none;
-    box-shadow: none;
-  }
 }

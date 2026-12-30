@@ -105,7 +105,7 @@ const styles = css.create({
 export function Dialog({
   open,
   title,
-  'aria-label': label = title,
+  'aria-label': explicitLabel,
   body,
   footer,
   noBackdropClose,
@@ -116,6 +116,7 @@ export function Dialog({
   children,
 }: DialogProps) {
   const panel = useModal(open, onClose);
+  const label = explicitLabel?.trim() || title;
   if (!open) {
     return null;
   }

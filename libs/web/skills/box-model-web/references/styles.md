@@ -97,6 +97,7 @@ Useful mixins include:
 - `theme.property($property, $token)`
 - `theme.custom-property($name, $token)`
 - `theme.feedback-variant($variant, $prefix)`
+- `theme.focus-ring($width, $offset)`
 - `theme.box-model-margin-container`
 - `theme.box-model-border-container`
 - `theme.box-model-padding-container`
@@ -146,6 +147,7 @@ to their light-DOM control; keep the native element inside the component.
 
 - Use `--box-model-shadow-offset-*` for bounded content surfaces.
 - Keep blurred elevation for dialogs, drawers, tooltips, and other floating overlays.
-- Keep glow shadows for `:focus-visible`; decorative shadows never replace focus indicators.
+- Use `theme.focus-ring` for `:focus-visible`. Its ring and gap stay visible on any surface.
+  Decorative shadows never replace focus indicators.
 - Forced-colors removes decorative surface shadows and retains system-colored borders.
 - Keep corners square (`border-radius: 0`).

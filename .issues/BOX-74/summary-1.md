@@ -7,10 +7,10 @@
 ## Completed
 
 - `web:test-a11y` and the new `rsd:test-a11y` share `tools/storybook-a11y`. It covers every story and
-  every value of its select controls, all Tab stops, and opened overlays. The dialog name comes from
-  the browser's accessibility tree.
-- One focus indicator in both libraries: a ring with a contrasting gap. One color cannot reach 3:1 on
-  both dark surfaces and mid-tone banners.
+  every value of the Canvas select controls, all Tab stops, and opened overlays. The dialog name comes
+  from the browser's accessibility tree.
+- Buttons, links and similar controls in both libraries share a ring with a contrasting gap. One color
+  cannot reach 3:1 on both dark surfaces and mid-tone banners. Text fields get a solid ring.
 - RSD Drawer and Dialog share `useModal` for focus, Escape and background content. Drawer content
   scrolls when it is too tall. Both accept `aria-label` when there is no title.
 - Web `dialog-box` and `drawer-box` are named after their heading, or by `label` (#4). The heading is

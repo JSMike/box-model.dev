@@ -55,21 +55,22 @@ function createStack(doc: Document) {
       event.stopImmediatePropagation();
       onClose();
     } else if (event.key === 'Tab') {
-      const elements = focusable(panel);
-      const first = elements[0];
-      const last = elements.at(-1);
-      const active = doc.activeElement;
+      const stops = tabStops(panel);
+      const first = stops[0];
+      const last = stops.at(-1);
       // Clicking the backdrop can leave focus on the page body.
-      const outside = active === panel || !panel.contains(active);
+      const outside =
+        doc.activeElement === panel || !panel.contains(doc.activeElement);
+      const active = deepActiveElement(doc);
       if (!first || !last) {
         event.preventDefault();
         panel.focus();
       } else if (event.shiftKey && (outside || sameTabStop(active, first))) {
         event.preventDefault();
-        focusTabStop(last, elements);
+        last.focus();
       } else if (!event.shiftKey && (outside || sameTabStop(active, last))) {
         event.preventDefault();
-        focusTabStop(first, elements);
+        first.focus();
       }
     }
   };
@@ -138,20 +139,50 @@ function lockScroll(style: CSSStyleDeclaration) {
 const misreported =
   '[contenteditable]:not([contenteditable="false"]), audio[controls], video[controls]';
 
-function focusable(panel: HTMLElement) {
-  return Array.from(
-    panel.querySelectorAll<HTMLElement>(
-      `button, a[href], input, select, textarea, summary, iframe, [tabindex], ${misreported}`
+/** Elements that Tab visits in the panel, in order. */
+function tabStops(panel: HTMLElement) {
+  const elements = focusable(panel);
+  const order = ({ tabIndex }: HTMLElement) =>
+    tabIndex > 0 ? tabIndex : Number.MAX_SAFE_INTEGER;
+  return elements
+    .filter(
+      (element) =>
+        !isRadio(element) ||
+        element.checked ||
+        !elements.some(
+          (other) =>
+            isRadio(other) && other.checked && sameTabStop(other, element)
+        )
     )
-  ).filter(
-    (element) =>
-      (element.tabIndex >= 0 ||
-        (element.matches(misreported) && !element.hasAttribute('tabindex'))) &&
-      !element.matches(':disabled') &&
-      !element.closest('[inert]') &&
-      element.getClientRects().length > 0 &&
-      getComputedStyle(element).visibility !== 'hidden'
+    .sort((a, b) => order(a) - order(b));
+}
+
+function focusable(root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>('*')).flatMap(
+    (element) => [
+      ...(isFocusable(element) ? [element] : []),
+      ...(element.shadowRoot ? focusable(element.shadowRoot) : []),
+    ]
   );
+}
+
+function isFocusable(element: HTMLElement) {
+  return (
+    element.matches(
+      `button, a[href], input, select, textarea, summary, iframe, [tabindex], ${misreported}`
+    ) &&
+    (element.tabIndex >= 0 ||
+      (element.matches(misreported) && !element.hasAttribute('tabindex'))) &&
+    !element.matches(':disabled') &&
+    !element.closest('[inert]') &&
+    element.getClientRects().length > 0 &&
+    getComputedStyle(element).visibility !== 'hidden'
+  );
+}
+
+function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
+  const active = root.activeElement;
+  return active?.shadowRoot ? deepActiveElement(active.shadowRoot) : active;
 }
 
 /** Tab visits a group of radios with the same name only once. */
@@ -159,14 +190,6 @@ function sameTabStop(a: Element | null, b: Element) {
   if (a === b) return true;
   if (!isRadio(a) || !isRadio(b)) return false;
   return a.name !== '' && a.name === b.name && a.form === b.form;
-}
-
-function focusTabStop(target: HTMLElement, elements: HTMLElement[]) {
-  const checked = elements.find(
-    (element) =>
-      isRadio(element) && element.checked && sameTabStop(element, target)
-  );
-  (checked ?? target).focus();
 }
 
 function isRadio(element: Element | null): element is HTMLInputElement {

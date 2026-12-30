@@ -104,7 +104,7 @@ export function Progress({ value = 0, max = 100, label }: ProgressProps) {
       )}
       <html.div
         role="progressbar"
-        aria-label={label || 'Progress'}
+        aria-label={label?.trim() || 'Progress'}
         aria-valuenow={clampedValue}
         aria-valuemin={0}
         aria-valuemax={safeMax}

@@ -10,7 +10,6 @@ import {
   sizeTokens,
   typographyRolesTokens,
   typographyTokens,
-  colorBackgroundTokens,
 } from '../tokens.stylex';
 
 export type StatTrend = 'neutral' | 'up' | 'down';
@@ -40,7 +39,7 @@ const styles = css.create({
     paddingBottom: statTokens.padding,
     paddingLeft: statTokens.padding,
     paddingRight: statTokens.padding,
-    backgroundColor: colorBackgroundTokens.surface,
+    backgroundColor: statTokens.background,
     borderWidth: sizeTokens.borderWidthHairline,
     borderStyle: 'solid',
     borderColor: statTokens.border,

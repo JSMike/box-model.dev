@@ -65,7 +65,7 @@ Preserve any existing `types` entries. The declaration provides JSX checking onl
    shadow-DOM implementation selectors.
 4. Use documented CSS parts only when custom properties cannot express the required change.
 5. Keep surfaces square. Use crisp offset shadows for bounded surfaces, elevation shadows for
-   overlays, and glow shadows only for focus.
+   overlays, and `theme.focus-ring` for keyboard focus.
 
 ## Guardrails
 

@@ -70,6 +70,30 @@ describe('Drawer', () => {
     expect(document.activeElement).toBe(last);
   });
 
+  it('keeps Tab inside when the edge is a radio group or a web component', () => {
+    render(
+      <Drawer open title="Sort">
+        <input type="radio" name="sort" aria-label="New" defaultChecked />
+        <input type="radio" name="sort" aria-label="Old" />
+      </Drawer>
+    );
+    const first = screen.getByRole('button', { name: 'Close drawer' });
+    // Tab skips "Old", because another radio in the group is checked.
+    screen.getByLabelText('New').focus();
+    press('Tab');
+    expect(document.activeElement).toBe(first);
+
+    const host = document.createElement('div');
+    const inner = document.createElement('button');
+    host.attachShadow({ mode: 'open' }).append(inner);
+    screen.getByRole('dialog').append(host);
+    press('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(host);
+    expect(host.shadowRoot?.activeElement).toBe(inner);
+    press('Tab');
+    expect(document.activeElement).toBe(first);
+  });
+
   it('stacks with a dialog opened from it', () => {
     render(<Example />);
     openDrawer();
@@ -83,8 +107,10 @@ describe('Drawer', () => {
     expect(document.activeElement).toBe(reset);
   });
 
-  it('takes an explicit name', () => {
-    render(<Drawer open aria-label="Quick settings" />);
+  it('takes an explicit name, unless it is blank', () => {
+    const { rerender } = render(<Drawer open aria-label="Quick settings" />);
     expect(screen.getByRole('dialog', { name: 'Quick settings' })).toBeTruthy();
+    rerender(<Drawer open title="Settings" aria-label=" " />);
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();
   });
 });

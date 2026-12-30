@@ -100,9 +100,13 @@ describe('drawer-box', () => {
     `);
     const dialog = element.shadowRoot?.querySelector('dialog');
     expect(dialog?.getAttribute('aria-label')).to.equal('Filters');
+    expect(dialog?.ariaLabelledByElements).to.deep.equal([
+      element.querySelector('h2'),
+    ]);
 
     element.label = 'Product filters';
     await element.updateComplete;
     expect(dialog?.getAttribute('aria-label')).to.equal('Product filters');
+    expect(dialog?.ariaLabelledByElements).to.equal(null);
   });
 });

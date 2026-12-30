@@ -1,6 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import { nameOverlay } from '../common/overlay-name';
+import { OverlayName } from '../common/overlay-name';
 import { slotStyleService } from '../common/slot-style';
 import './drawer-header';
 import hostStyles from './drawer.host.scss?inline';
@@ -41,10 +41,11 @@ export class Drawer extends LitElement {
   @state() private hasCloseControl = false;
 
   @query('dialog') private dialogElement?: HTMLDialogElement;
-  @query('slot[name="heading"]') private headingSlot?: HTMLSlotElement;
+  // @query('slot[name="heading"]') private headingSlot?: HTMLSlotElement;
   // @query('slot[name="actions"]') private actionsSlot?: HTMLSlotElement;
   @query('slot[name="close-control"]') private closeSlot?: HTMLSlotElement;
   private programmaticClose = false;
+  private readonly overlayName = new OverlayName(this, 'heading');
 
   override connectedCallback() {
     super.connectedCallback();
@@ -140,11 +141,7 @@ export class Drawer extends LitElement {
     const slot = event.target as HTMLSlotElement;
     const hasHeading = slot.assignedElements({ flatten: true }).length > 0;
     this.applyHeadingPresence(hasHeading);
-    this.syncName();
-  }
-
-  private syncName() {
-    nameOverlay(this.dialogElement, this.headingSlot, this.label);
+    this.overlayName.update();
   }
 
   private onActionsSlotChange(event: Event) {
@@ -168,7 +165,6 @@ export class Drawer extends LitElement {
   }
 
   override updated(changed: Map<string, unknown>): void {
-    this.syncName();
     if (changed.has('open') && this.dialogElement) {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;

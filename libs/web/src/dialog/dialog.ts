@@ -1,6 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
-import { nameOverlay } from '../common/overlay-name';
+import { OverlayName } from '../common/overlay-name';
 import { slotStyleService } from '../common/slot-style';
 import './dialog-header';
 import './dialog-footer';
@@ -36,13 +36,14 @@ export class Dialog extends LitElement {
   @property({ type: String }) public label = '';
 
   @query('dialog') private dialogElement!: HTMLDialogElement;
-  @query('slot[name="header"]') private headerSlot?: HTMLSlotElement;
+  // @query('slot[name="header"]') private headerSlot?: HTMLSlotElement;
   // @query('slot[name="footer"]') private footerSlot?: HTMLSlotElement;
   @query('slot[name="close-control"]') private closeSlot?: HTMLSlotElement;
   @state() private hasHeader = false;
   @state() private hasFooter = false;
   @state() private hasCloseControl = false;
   private programmaticClose = false;
+  private readonly overlayName = new OverlayName(this, 'header');
 
   override connectedCallback() {
     super.connectedCallback();
@@ -55,7 +56,6 @@ export class Dialog extends LitElement {
   }
 
   override updated(changed: Map<string, unknown>) {
-    this.syncName();
     if (changed.has('open') && this.dialogElement) {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;
@@ -154,11 +154,7 @@ export class Dialog extends LitElement {
     const slot = event.target as HTMLSlotElement;
     const hasHeader = slot.assignedElements({ flatten: true }).length > 0;
     this.applyHeaderPresence(hasHeader);
-    this.syncName();
-  }
-
-  private syncName() {
-    nameOverlay(this.dialogElement, this.headerSlot, this.label);
+    this.overlayName.update();
   }
 
   private onFooterSlotChange(event: Event) {

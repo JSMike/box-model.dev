@@ -1,4 +1,4 @@
-import { fixture, html } from '@open-wc/testing';
+import { fixture, html, nextFrame } from '@open-wc/testing';
 import './dialog';
 import type { Dialog } from './dialog';
 import './dialog-header';
@@ -102,13 +102,36 @@ describe('dialog-box', () => {
     const heading = element.querySelector('h2') as HTMLElement;
     expect(dialog?.ariaLabelledByElements).to.deep.equal([heading]);
 
-    // Reopening picks up a heading that changed inside the slotted element.
-    element.open = false;
+    // An explicit label wins, unless it is blank.
+    element.label = 'Invitation';
     await element.updateComplete;
-    heading.textContent = 'Edit member';
-    element.open = true;
+    expect(dialog?.getAttribute('aria-label')).to.equal('Invitation');
+    expect(dialog?.ariaLabelledByElements).to.equal(null);
+    element.label = ' ';
     await element.updateComplete;
+    expect(dialog?.getAttribute('aria-label')).to.equal('Invite team member');
+    expect(dialog?.ariaLabelledByElements).to.deep.equal([heading]);
+  });
+
+  it('follows a heading that changes while open', async () => {
+    const element = await fixture<Dialog>(html`
+      <dialog-box open>
+        <dialog-header-box slot="header"><h2>Loading</h2></dialog-header-box>
+      </dialog-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    const heading = element.querySelector('h2') as HTMLElement;
+
+    heading.firstChild!.nodeValue = 'Edit member';
+    await nextFrame();
     expect(dialog?.getAttribute('aria-label')).to.equal('Edit member');
+
+    const replacement = document.createElement('h3');
+    replacement.textContent = 'Remove member';
+    heading.replaceWith(replacement);
+    await nextFrame();
+    expect(dialog?.getAttribute('aria-label')).to.equal('Remove member');
+    expect(dialog?.ariaLabelledByElements).to.deep.equal([replacement]);
   });
 
   it('takes an explicit name', async () => {
@@ -129,5 +152,6 @@ describe('dialog-box', () => {
     `);
     const dialog = element.shadowRoot?.querySelector('dialog');
     expect(dialog?.getAttribute('aria-label')).to.equal('Settings');
+    expect(dialog?.ariaLabelledByElements).to.equal(null);
   });
 });

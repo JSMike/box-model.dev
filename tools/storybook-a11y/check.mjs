@@ -3,13 +3,13 @@
  *
  * Usage: node tools/storybook-a11y/check.mjs <web|rsd> [story id filter]
  *
- * Every story is checked in every theme, and Canvas stories once more for each value of their
- * select controls (variant, size, placement and so on). Each state gets:
- * - an axe run
+ * Every story is checked in every theme. Canvas stories are also checked with each other value of
+ * their select and boolean controls, one control at a time. Each state gets:
+ * - an axe run, and a check that nothing threw
  * - a Tab walk that requires a visible focus indicator on every stop
  * - when it has an "Open ..." button: the same checks on the opened overlay, plus its accessible
- *   name (from its heading, and an explicit one without a heading), focus containment, Escape and
- *   focus return
+ *   name (from its heading, and an explicit one without a heading), focus containment in both
+ *   directions, Escape and focus return
  */
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -70,47 +70,51 @@ if (failures.length) {
 }
 
 async function checkStory(page, { story, theme }) {
-  const report = (state, message) =>
-    failures.push(
-      `[${theme}] ${story.title}/${story.name}${
-        state && ` (${state})`
-      }: ${message}`
-    );
+  let state = '';
+  const report = (message) => {
+    const name = `${story.title}/${story.name}${state && ` (${state})`}`;
+    failures.push(`[${theme}] ${name}: ${message}`);
+  };
+  // Storybook does not notice errors in a custom element's own rendering.
+  const onError = (error) => report(`threw ${error.message}`);
+  page.on('pageerror', onError);
 
   try {
     await storybook.open(page, story, theme);
     await page.addScriptTag({ content: axeSource });
-    const controls = story.name === 'Canvas' ? await selectControls(page) : [];
-    const hasOverlay = await checkState(page, (message) => report('', message));
-
-    const states = controls.flatMap(({ name, options }) =>
-      options.map((option) => [`${name}: ${option}`, { [name]: option }])
-    );
+    const states = story.name === 'Canvas' ? await otherStates(page) : [];
+    const hasOverlay = await checkState(page, report);
     if (hasOverlay) states.push(['explicit name', explicitName]);
-    for (const [state, args] of states) {
+
+    for (const [name, args] of states) {
+      state = name;
       // Start clean, so an overlay or focus from the last state cannot leak into this one.
       await storybook.open(page, story, theme);
       await page.addScriptTag({ content: axeSource });
       await storybook.setArgs(page, story, args);
-      await checkState(page, (message) => report(state, message));
+      await checkState(page, report);
     }
   } catch (error) {
-    report('', error.message);
+    report(error.message);
+  } finally {
+    page.off('pageerror', onError);
   }
 }
 
-/** Select-style controls of the open story, without the value it already shows. */
-function selectControls(page) {
+/** The open story with one select or boolean control at a time set to another value. */
+function otherStates(page) {
   return page.evaluate(() => {
-    const { story } = globalThis.__STORYBOOK_PREVIEW__.currentRender;
-    return Object.values(story.argTypes)
-      .filter(({ options }) => Array.isArray(options))
-      .map(({ name, options }) => ({
-        name,
-        options: options.filter(
-          (option) => option !== story.initialArgs[name] && option != null
-        ),
-      }));
+    const { argTypes, initialArgs } =
+      globalThis.__STORYBOOK_PREVIEW__.currentRender.story;
+    return Object.entries(argTypes).flatMap(([arg, { control, options }]) => {
+      // Overlays are opened through their button instead.
+      if (arg === 'open') return [];
+      const values =
+        options ?? (control?.type === 'boolean' ? [true, false] : []);
+      return values
+        .filter((value) => value != null && value !== initialArgs[arg])
+        .map((value) => [`${arg}: ${value}`, { [arg]: value }]);
+    });
   });
 }
 
@@ -118,7 +122,7 @@ function selectControls(page) {
 async function checkState(page, report) {
   checked.states++;
   await checkAxe(page, report);
-  await checkFocusStops(page, report);
+  await checkFocusIndicators(page, report);
 
   const opener = page
     .locator('#storybook-root')
@@ -148,100 +152,103 @@ async function checkAxe(page, report) {
   for (const { id, nodes } of violations) report(`${id}: ${nodes.join(', ')}`);
 }
 
-/** Press Tab until focus returns to an earlier stop, or leaves the page for the second time. */
-async function checkFocusStops(page, report, { inside } = {}) {
-  await page.evaluate(() => {
-    globalThis.focusStops = new Set();
-    // An overlay may open with focus on a control. The next Tab still starts from there.
-    let element = document.activeElement;
-    while (element?.shadowRoot?.activeElement) {
-      element = element.shadowRoot.activeElement;
-    }
-    element?.blur();
-  });
-  // This also finishes focus transitions.
-  const screenshot = () => page.screenshot({ animations: 'disabled' });
-  const before = await screenshot();
-  for (let exits = 0; exits < 2; ) {
-    await page.keyboard.press('Tab');
-    const stop = await page.evaluate((scope) => {
-      let element = document.activeElement;
-      const contained = !scope || !!element?.closest(scope);
-      while (element?.shadowRoot?.activeElement) {
-        element = element.shadowRoot.activeElement;
-      }
-      if (!element || element === document.body) return 'outside';
-      if (globalThis.focusStops.has(element)) return 'seen';
-      globalThis.focusStops.add(element);
-      element.scrollIntoView({ block: 'nearest' });
-      const { x, y, width, height } = element.getBoundingClientRect();
-      const label =
-        element.getAttribute('aria-label') || element.textContent.trim();
-      return {
-        contained,
-        name: `<${element.localName}> ${label.slice(0, 40)}`,
-        box: { x, y, width, height },
-      };
-    }, inside);
-    if (stop === 'seen') return;
-    if (stop === 'outside') {
-      // Tab starts from the last focused place, so the first stops may still be ahead.
-      exits++;
-      continue;
-    }
-
+async function checkFocusIndicators(page, report) {
+  const { stops } = await tabThrough(page, 'Tab', { measure: true });
+  for (const { name, indicator } of stops) {
     checked.focusStops++;
-    if (!stop.contained) {
-      report(`Tab leaves the overlay for ${stop.name}`);
-      return;
-    }
-    const share = await focusIndicatorShare(
-      page,
-      [before, await screenshot()],
-      stop.box
-    );
-    if (share < 1) {
-      report(
-        `unclear focus indicator on ${stop.name}: ` +
-          `${Math.round(share * 100)}% of the required area`
-      );
+    if (!(indicator >= 1)) {
+      const percent = Math.floor(indicator * 100);
+      report(`unclear focus indicator on ${name}: ${percent}% of the required`);
     }
   }
 }
 
 /**
- * WCAG 2.4.13 measure: pixels that change by at least 3:1 when focused, relative to the area of
- * a 2px outline around the element.
+ * Press a key until focus returns to an earlier stop, or leaves the page a second time. Focus moves
+ * on from its last place, so the page's first stops can come after the first exit.
  */
-function focusIndicatorShare(page, screenshots, box) {
+async function tabThrough(page, key, { measure = false } = {}) {
+  const stops = [];
+  let exits = 0;
+  await page.evaluate(() => {
+    globalThis.focusStops = new Set();
+    globalThis.focusLeft = false;
+    // Chrome can move focus back into the page before the next look at the active element.
+    globalThis.onblur = ({ target }) => {
+      globalThis.focusLeft ||= target === globalThis.window;
+    };
+  });
+  while (exits < 2) {
+    await page.keyboard.press(key);
+    const { left, stop } = await page.evaluate((overlay) => {
+      const left = !!globalThis.focusLeft;
+      globalThis.focusLeft = false;
+      let element = document.activeElement;
+      const inOverlay = !!element?.closest(overlay);
+      while (element?.shadowRoot?.activeElement) {
+        element = element.shadowRoot.activeElement;
+      }
+      if (!element || element === document.body) return { left: true };
+      if (globalThis.focusStops.has(element)) return { left, stop: 'seen' };
+      globalThis.focusStops.add(element);
+      globalThis.focusStop = element;
+      const label =
+        element.getAttribute('aria-label') || element.textContent.trim();
+      const name = `<${element.localName}> ${label.slice(0, 40)}`;
+      return { left, stop: { inOverlay, name } };
+    }, OVERLAY);
+    if (left) exits++;
+    if (stop === 'seen') break;
+    if (!stop) continue;
+    if (measure) stop.indicator = await measureFocusIndicator(page);
+    stops.push(stop);
+  }
+  return { stops, exits };
+}
+
+/**
+ * WCAG 2.4.13 measure: pixels that change by at least 3:1 with focus, relative to the area of a 2px
+ * outline around the element.
+ */
+async function measureFocusIndicator(page) {
+  const box = await page.evaluate(() => {
+    globalThis.focusStop.scrollIntoView({ block: 'nearest' });
+    const { x, y, width, height } =
+      globalThis.focusStop.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  // Also finishes transitions.
+  const screenshot = () => page.screenshot({ animations: 'disabled' });
+  const focused = await screenshot();
+  await page.evaluate(() => globalThis.focusStop.blur());
+  const blurred = await screenshot();
+  await page.evaluate(() =>
+    globalThis.focusStop.focus({ preventScroll: true })
+  );
+
   return page.evaluate(
     async ([images, { x, y, width, height }]) => {
-      const margin = 10;
+      // Room for the ring, but not for a tooltip that opens on focus.
+      const margin = 7;
       const left = Math.max(0, Math.floor(x - margin));
       const top = Math.max(0, Math.floor(y - margin));
       const columns = Math.ceil(width + 2 * margin);
       const rows = Math.ceil(height + 2 * margin);
       const [before, after] = await Promise.all(
         images.map(async (image) => {
-          const blob = await (
-            await fetch(`data:image/png;base64,${image}`)
-          ).blob();
+          const response = await fetch(`data:image/png;base64,${image}`);
+          const bitmap = await createImageBitmap(await response.blob());
           const context = new OffscreenCanvas(columns, rows).getContext('2d');
-          context.drawImage(await createImageBitmap(blob), -left, -top);
+          context.drawImage(bitmap, -left, -top);
           return context.getImageData(0, 0, columns, rows).data;
         })
       );
+      const channel = (value) =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
       const luminance = (data, index) =>
-        [0.2126, 0.7152, 0.0722].reduce((sum, weight, channel) => {
-          const value = data[index + channel] / 255;
-          return (
-            sum +
-            weight *
-              (value <= 0.04045
-                ? value / 12.92
-                : ((value + 0.055) / 1.055) ** 2.4)
-          );
-        }, 0);
+        0.2126 * channel(data[index] / 255) +
+        0.7152 * channel(data[index + 1] / 255) +
+        0.0722 * channel(data[index + 2] / 255);
       let changed = 0;
       for (let index = 0; index < before.length; index += 4) {
         const a = luminance(before, index);
@@ -250,7 +257,7 @@ function focusIndicatorShare(page, screenshots, box) {
       }
       return changed / (4 * (width + height));
     },
-    [screenshots.map((image) => image.toString('base64')), box]
+    [[blurred, focused].map((image) => image.toString('base64')), box]
   );
 }
 
@@ -285,7 +292,8 @@ async function checkOverlay(page, opener, report) {
     OVERLAY
   );
   if (!focusInside) report('focus stays outside');
-  await checkFocusStops(page, report, { inside: OVERLAY });
+  await checkFocusIndicators(page, report);
+  await checkContainment(page, dialog, report);
 
   await page.keyboard.press('Escape');
   if (await dialog.count()) {
@@ -294,5 +302,24 @@ async function checkOverlay(page, opener, report) {
     !(await opener.evaluate((element) => element === document.activeElement))
   ) {
     report('focus does not return to the opener');
+  }
+}
+
+/** Tab and Shift+Tab visit the same stops, and only in the overlay. */
+async function checkContainment(page, dialog, report) {
+  // A native dialog lets Tab through to the browser's own controls and back.
+  const native = await dialog.evaluate(
+    ({ localName }) => localName === 'dialog'
+  );
+  const visited = [];
+  for (const key of ['Tab', 'Shift+Tab']) {
+    const { stops, exits } = await tabThrough(page, key);
+    const escaped = stops.find(({ inOverlay }) => !inOverlay);
+    if (escaped) report(`${key} leaves the overlay for ${escaped.name}`);
+    if (exits && !native) report(`${key} leaves the page`);
+    visited.push(stops.map(({ name }) => name).sort());
+  }
+  if (visited[0].join() !== visited[1].join()) {
+    report(`Tab visits ${visited[0]}, but Shift+Tab visits ${visited[1]}`);
   }
 }
