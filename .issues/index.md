@@ -1,6 +1,6 @@
 # Issue Index
 
-Generated: 2026-09-04
+Generated: 2026-12-29
 
 ## By Status
 
@@ -52,6 +52,7 @@ Generated: 2026-09-04
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-73](./BOX-73/issue.md) | Reconcile BoxModel branches after the Toy Box work     | medium      | -   |
 | [BOX-72](./BOX-72/issue.md) | Let terminal-box size naturally in stacked layouts     | low         | -   |
 | [BOX-68](./BOX-68/issue.md) | RSD Button refs and dialog-trigger accessibility        | low         | -   |
 | [BOX-67](./BOX-67/issue.md) | Browser Dialog focus and viewport behavior             | medium      | -   |
