@@ -109,7 +109,7 @@ const meta: Docs = {
       },
       '--button-focus-ring-color': {
         description: 'Color of the focus outline.',
-        defaultValue: 'var(--box-model-primary-focus-ring)',
+        defaultValue: 'var(--box-model-focus-ring)',
       },
       '--button-focus-ring-width': {
         description: 'Width of the focus outline.',

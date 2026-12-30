@@ -115,7 +115,8 @@ Import `@box-model/web/columns` and `@box-model/web/card`.
 ```
 
 Import `@box-model/web/dialog`, `@box-model/web/button`, and
-`@box-model/web/close-control`. Set the `open` property to show it and listen for `close`.
+`@box-model/web/close-control`. Set the `open` property to show it and listen for `close`. The heading
+names the dialog. Set `label` when there is none.
 
 ## dialog-footer-box
 

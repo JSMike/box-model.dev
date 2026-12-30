@@ -29,7 +29,7 @@
   /** Button text color. */
   @include theme.custom-property('button-text-color', 'box-model-primary-text');
   /** Button focus ring color. */
-  @include theme.custom-property('button-focus-ring-color', 'box-model-primary-focus-ring');
+  @include theme.custom-property('button-focus-ring-color', 'box-model-focus-ring');
   /** Button focus ring width. */
   --button-focus-ring-width: #{tokens.$component-button-focus-ring-width};
   /** Button focus ring offset. */

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Dialog } from '../dialog';
 import { Drawer } from './drawer';
 
-const press = (key: string, init = {}) =>
-  fireEvent.keyDown(document.activeElement ?? document, { key, ...init });
+const press = (key: string) =>
+  fireEvent.keyDown(document.activeElement ?? document, { key });
 
 function Example({ noBackdropClose = false }) {
   const [open, setOpen] = useState(false);
@@ -34,16 +34,21 @@ function openDrawer() {
   return { opener, drawer: screen.getByRole('dialog', { name: 'Filters' }) };
 }
 
-describe('Drawer', () => {
-  // jsdom has no layout, so nothing would count as a visible Tab stop.
-  const rects = vi
-    .spyOn(Element.prototype, 'getClientRects')
-    .mockReturnValue([{}] as unknown as DOMRectList);
+// jsdom does not move focus on Tab. In a browser it reaches these guards.
+const tabPastStart = (panel: Element) =>
+  (panel.previousElementSibling as HTMLElement).focus();
+const tabPastEnd = (panel: Element) =>
+  (panel.nextElementSibling as HTMLElement).focus();
 
-  afterEach(() => {
-    cleanup();
-    rects.mockClear();
-  });
+function shadowButton() {
+  const host = document.createElement('div');
+  const inner = document.createElement('button');
+  host.attachShadow({ mode: 'open' }).append(inner);
+  return { host, inner };
+}
+
+describe('Drawer', () => {
+  afterEach(cleanup);
 
   it('moves focus inside, closes on Escape and returns focus', () => {
     render(<Example noBackdropClose />);
@@ -59,39 +64,54 @@ describe('Drawer', () => {
 
   it('keeps Tab inside', () => {
     render(<Example />);
-    openDrawer();
+    const { drawer } = openDrawer();
     const first = screen.getByRole('button', { name: 'Close drawer' });
     const last = screen.getByRole('button', { name: 'Reset' });
 
     last.focus();
-    press('Tab');
+    tabPastEnd(drawer);
     expect(document.activeElement).toBe(first);
-    press('Tab', { shiftKey: true });
+    tabPastStart(drawer);
     expect(document.activeElement).toBe(last);
+
+    // After a click on the backdrop.
+    last.blur();
+    press('Tab');
+    expect(document.activeElement).toBe(drawer);
   });
 
-  it('keeps Tab inside when the edge is a radio group or a web component', () => {
+  it('wraps to a radio group or into a web component', () => {
     render(
       <Drawer open title="Sort">
         <input type="radio" name="sort" aria-label="New" defaultChecked />
         <input type="radio" name="sort" aria-label="Old" />
       </Drawer>
     );
-    const first = screen.getByRole('button', { name: 'Close drawer' });
-    // Tab skips "Old", because another radio in the group is checked.
-    screen.getByLabelText('New').focus();
-    press('Tab');
-    expect(document.activeElement).toBe(first);
+    const drawer = screen.getByRole('dialog');
+    tabPastStart(drawer);
+    expect(document.activeElement).toBe(screen.getByLabelText('New'));
 
-    const host = document.createElement('div');
-    const inner = document.createElement('button');
-    host.attachShadow({ mode: 'open' }).append(inner);
-    screen.getByRole('dialog').append(host);
-    press('Tab', { shiftKey: true });
-    expect(document.activeElement).toBe(host);
+    const { host, inner } = shadowButton();
+    drawer.append(host);
+    tabPastStart(drawer);
     expect(host.shadowRoot?.activeElement).toBe(inner);
-    press('Tab');
-    expect(document.activeElement).toBe(first);
+
+    inner.disabled = true;
+    host.tabIndex = 0;
+    tabPastStart(drawer);
+    expect(document.activeElement).toBe(host);
+    expect(host.shadowRoot?.activeElement).toBeNull();
+  });
+
+  it('returns focus to an opener in a web component', () => {
+    const { host, inner } = shadowButton();
+    document.body.append(host);
+    inner.focus();
+    const { rerender } = render(<Drawer open title="Filters" />);
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    rerender(<Drawer open={false} title="Filters" />);
+    expect(host.shadowRoot?.activeElement).toBe(inner);
+    host.remove();
   });
 
   it('stacks with a dialog opened from it', () => {

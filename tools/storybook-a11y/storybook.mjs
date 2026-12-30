@@ -78,19 +78,25 @@ export async function launchStorybook(library) {
       await settle(page);
     },
 
-    /** Re-render the open story with other args. */
+    /** Re-render the open story with other args. Rejects when the story throws. */
     async setArgs(page, story, args) {
       await page.evaluate(
         ([storyId, updatedArgs]) =>
-          new Promise((rendered) => {
+          new Promise((done, reject) => {
             const channel = globalThis.__STORYBOOK_ADDONS_CHANNEL__;
-            channel.once('storyRendered', rendered);
+            channel.once('storyRendered', done);
+            // `settle` reports the error.
+            channel.once('storyThrewException', done);
+            channel.once('storyErrored', done);
+            setTimeout(() => reject(new Error('did not render')), 10_000);
             channel.emit('updateStoryArgs', { storyId, updatedArgs });
           }),
         [story.id, args]
       );
       await settle(page);
     },
+
+    settle,
 
     async close() {
       await browser.close();

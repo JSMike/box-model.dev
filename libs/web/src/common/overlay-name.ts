@@ -16,7 +16,7 @@ type OverlayHost = ReactiveControllerHost & {
  */
 export class OverlayName implements ReactiveController {
   /** Frameworks edit or replace a heading inside its wrapper without a `slotchange`. */
-  private readonly changes = new MutationObserver(() => this.update());
+  private changes?: MutationObserver;
 
   constructor(
     private readonly host: OverlayHost,
@@ -38,9 +38,12 @@ export class OverlayName implements ReactiveController {
         .querySelector<HTMLSlotElement>(`slot[name="${this.headingSlot}"]`)
         ?.assignedElements({ flatten: true }) ?? [];
 
+    // Not a field initializer: servers construct the component without a MutationObserver.
+    this.changes ??= new MutationObserver(() => this.update());
     this.changes.disconnect();
     for (const element of slotted) {
       this.changes.observe(element, {
+        attributeFilter: ['role'],
         characterData: true,
         childList: true,
         subtree: true,

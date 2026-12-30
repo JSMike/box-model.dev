@@ -43,7 +43,6 @@ const styles = css.create({
     transitionTimingFunction: motionTokens.easingStandard,
     // Lets the card shrink in a row. `overflow: 'hidden'` would also cut off focus rings.
     minWidth: 0,
-    minHeight: 0,
   },
   interactive: {
     cursor: 'pointer',

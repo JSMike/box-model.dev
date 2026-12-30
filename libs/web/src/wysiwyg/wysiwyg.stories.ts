@@ -61,7 +61,7 @@ const meta: Docs = {
       },
       '--wysiwyg-border-color-focus': {
         description: 'Border color on focus.',
-        defaultValue: 'var(--box-model-primary-focus-ring)',
+        defaultValue: 'var(--box-model-border-focus)',
       },
       '--wysiwyg-padding-block': {
         description: 'Block padding inside the editor.',

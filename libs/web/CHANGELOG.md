@@ -30,7 +30,6 @@ within the current minor release.
   AA. `--box-model-text-danger` is much lighter in the dark theme.
 - Keep the focus ring on `aria-disabled` buttons and links, which Tab still reaches, and show a focus
   outline on text fields and selects in forced-colors mode.
-
 - Let `terminal-box` use its natural host height by default so it retains its minimum surface
   height without overflowing stacked layouts. Consumers can continue to opt into a fixed or
   percentage height through their own styles.

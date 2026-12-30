@@ -6,7 +6,7 @@
  * Every story is checked in every theme. Canvas stories are also checked with each other value of
  * their select and boolean controls, one control at a time. Each state gets:
  * - an axe run, and a check that nothing threw
- * - a Tab walk that requires a visible focus indicator on every stop
+ * - a Tab walk that must reach every control and show a visible focus indicator on every stop
  * - when it has an "Open ..." button: the same checks on the opened overlay, plus its accessible
  *   name (from its heading, and an explicit one without a heading), focus containment in both
  *   directions, Escape and focus return
@@ -15,15 +15,16 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { launchStorybook } from './storybook.mjs';
 
+const EXPLICIT_NAME = 'Explicit name';
 const libraries = {
   web: {
     themes: ['light', 'dark'],
-    explicitName: { heading: '', label: 'Explicit name' },
+    explicitName: { heading: '', label: EXPLICIT_NAME },
   },
   rsd: {
     // One dark token set, until RSD has runtime themes (BOX-70).
     themes: ['dark'],
-    explicitName: { title: '', 'aria-label': 'Explicit name' },
+    explicitName: { title: '', 'aria-label': EXPLICIT_NAME },
   },
 };
 const WORKERS = 6;
@@ -92,7 +93,7 @@ async function checkStory(page, { story, theme }) {
       await storybook.open(page, story, theme);
       await page.addScriptTag({ content: axeSource });
       await storybook.setArgs(page, story, args);
-      await checkState(page, report);
+      await checkState(page, report, args === explicitName && EXPLICIT_NAME);
     }
   } catch (error) {
     report(error.message);
@@ -119,16 +120,16 @@ function otherStates(page) {
 }
 
 /** Returns whether the story has an overlay. */
-async function checkState(page, report) {
+async function checkState(page, report, overlayName) {
   checked.states++;
   await checkAxe(page, report);
-  await checkFocusIndicators(page, report);
+  await checkFocus(page, report, '#storybook-root');
 
   const opener = page
     .locator('#storybook-root')
     .getByRole('button', { name: /^Open / });
   if (!(await opener.count())) return false;
-  await checkOverlay(page, opener, (message) =>
+  await checkOverlay(page, opener, overlayName, (message) =>
     report(`opened overlay: ${message}`)
   );
   return true;
@@ -152,7 +153,7 @@ async function checkAxe(page, report) {
   for (const { id, nodes } of violations) report(`${id}: ${nodes.join(', ')}`);
 }
 
-async function checkFocusIndicators(page, report) {
+async function checkFocus(page, report, scope) {
   const { stops } = await tabThrough(page, 'Tab', { measure: true });
   for (const { name, indicator } of stops) {
     checked.focusStops++;
@@ -161,6 +162,30 @@ async function checkFocusIndicators(page, report) {
       report(`unclear focus indicator on ${name}: ${percent}% of the required`);
     }
   }
+
+  const skipped = await page.evaluate((selector) => {
+    const controls = (root) =>
+      Array.from(root.querySelectorAll('*')).flatMap((element) => [
+        ...(element.matches(
+          'button:enabled, a[href], input:enabled:not([type="radio"]), select:enabled, textarea:enabled, summary, [contenteditable="true"]'
+        )
+          ? [element]
+          : []),
+        ...(element.shadowRoot ? controls(element.shadowRoot) : []),
+      ]);
+    return Array.from(document.querySelectorAll(selector))
+      .flatMap(controls)
+      .filter(
+        (element) =>
+          !globalThis.focusStops.has(element) &&
+          element.checkVisibility({ visibilityProperty: true })
+      )
+      .map(
+        ({ localName, textContent }) =>
+          `<${localName}> ${textContent.trim().slice(0, 40)}`
+      );
+  }, scope);
+  for (const control of skipped) report(`Tab does not reach ${control}`);
 }
 
 /**
@@ -261,7 +286,7 @@ async function measureFocusIndicator(page) {
   );
 }
 
-async function checkOverlay(page, opener, report) {
+async function checkOverlay(page, opener, explicit, report) {
   checked.overlays++;
   await opener.focus();
   await page.keyboard.press('Enter');
@@ -271,10 +296,8 @@ async function checkOverlay(page, opener, report) {
   await checkAxe(page, report);
 
   // Read the browser's own accessibility tree. Locators do not know every way to name a dialog.
-  const heading = page.locator(OVERLAY).getByRole('heading');
-  const expected = (await heading.count())
-    ? (await heading.textContent()).trim()
-    : 'Explicit name';
+  const heading = page.locator(OVERLAY).getByRole('heading').first();
+  const expected = explicit || (await heading.textContent()).trim();
   const session = await page.context().newCDPSession(page);
   const { nodes } = await session.send('Accessibility.getFullAXTree');
   await session.detach();
@@ -292,10 +315,12 @@ async function checkOverlay(page, opener, report) {
     OVERLAY
   );
   if (!focusInside) report('focus stays outside');
-  await checkFocusIndicators(page, report);
+  await checkFocus(page, report, OVERLAY);
   await checkContainment(page, dialog, report);
 
   await page.keyboard.press('Escape');
+  // A native dialog is already closed when its `close` handlers run.
+  await storybook.settle(page);
   if (await dialog.count()) {
     report('Escape does not close it');
   } else if (

@@ -1,4 +1,5 @@
 import { fixture, html, nextFrame } from '@open-wc/testing';
+import { vi } from 'vitest';
 import './dialog';
 import type { Dialog } from './dialog';
 import './dialog-header';
@@ -134,6 +135,17 @@ describe('dialog-box', () => {
     expect(dialog?.ariaLabelledByElements).to.deep.equal([replacement]);
   });
 
+  it('can be constructed on a server, which has no MutationObserver', () => {
+    const DialogBox = customElements.get('dialog-box') as typeof Dialog;
+    const { MutationObserver } = globalThis;
+    vi.stubGlobal('MutationObserver', undefined);
+    try {
+      expect(new DialogBox().open).to.be.false;
+    } finally {
+      vi.stubGlobal('MutationObserver', MutationObserver);
+    }
+  });
+
   it('takes an explicit name', async () => {
     const element = await fixture<Dialog>(html`
       <dialog-box open label="Image preview"><p>Content</p></dialog-box>
@@ -153,5 +165,10 @@ describe('dialog-box', () => {
     const dialog = element.shadowRoot?.querySelector('dialog');
     expect(dialog?.getAttribute('aria-label')).to.equal('Settings');
     expect(dialog?.ariaLabelledByElements).to.equal(null);
+
+    const header = element.querySelector('span') as HTMLElement;
+    header.setAttribute('role', 'heading');
+    await nextFrame();
+    expect(dialog?.ariaLabelledByElements).to.deep.equal([header]);
   });
 });

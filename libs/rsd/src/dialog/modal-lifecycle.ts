@@ -10,7 +10,7 @@ const stacks = new WeakMap<Document, ReturnType<typeof createStack>>();
 
 /** The element to return focus to. Read it before the modal's children mount and autofocus. */
 export function getOpener(): Element | null {
-  return typeof document === 'undefined' ? null : document.activeElement;
+  return typeof document === 'undefined' ? null : deepActiveElement(document);
 }
 
 export function activateModal(
@@ -30,8 +30,25 @@ function createStack(doc: Document) {
   const modals: Modal[] = [];
   const inertBefore = new Map<HTMLElement, boolean>();
   let unlockScroll = () => {};
+  // Tab reaches a guard instead of leaving the page. In between, the browser keeps its own order.
+  const [start, end] = [doc.createElement('span'), doc.createElement('span')];
+  for (const guard of [start, end]) {
+    guard.tabIndex = 0;
+    guard.setAttribute('aria-hidden', 'true');
+    guard.style.position = 'fixed';
+    guard.addEventListener('focus', ({ relatedTarget }) => {
+      const { panel } = modals.at(-1)!;
+      // Focus also gets here from the browser's own controls.
+      const fromPanel = panel.contains(relatedTarget as Element | null);
+      focusEdge(panel, fromPanel === (guard === start));
+    });
+  }
 
   const isolateTop = () => {
+    start.remove();
+    end.remove();
+    modals.at(-1)?.panel.before(start);
+    modals.at(-1)?.panel.after(end);
     for (const [element, inert] of inertBefore) element.inert = inert;
     inertBefore.clear();
     // Keep the modal inside its current tree, including an element in fullscreen.
@@ -54,24 +71,9 @@ function createStack(doc: Document) {
       event.preventDefault();
       event.stopImmediatePropagation();
       onClose();
-    } else if (event.key === 'Tab') {
-      const stops = tabStops(panel);
-      const first = stops[0];
-      const last = stops.at(-1);
-      // Clicking the backdrop can leave focus on the page body.
-      const outside =
-        doc.activeElement === panel || !panel.contains(doc.activeElement);
-      const active = deepActiveElement(doc);
-      if (!first || !last) {
-        event.preventDefault();
-        panel.focus();
-      } else if (event.shiftKey && (outside || sameTabStop(active, first))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (outside || sameTabStop(active, last))) {
-        event.preventDefault();
-        first.focus();
-      }
+    } else if (event.key === 'Tab' && !panel.contains(doc.activeElement)) {
+      // Clicking the backdrop can leave focus on the page body. Tab continues from the panel.
+      panel.focus({ preventScroll: true });
     }
   };
 
@@ -80,7 +82,7 @@ function createStack(doc: Document) {
     modals.splice(modals.indexOf(modal), 1);
     // A modal opened from this one can no longer return focus here.
     for (const other of modals) {
-      if (modal.panel.contains(other.opener)) other.opener = modal.opener;
+      if (!other.opener?.isConnected) other.opener = modal.opener;
     }
     if (!modals.length) {
       doc.removeEventListener('keydown', keydown, true);
@@ -137,61 +139,45 @@ function lockScroll(style: CSSStyleDeclaration) {
 
 /** Tab reaches these, although browsers can report a `tabIndex` of -1 for them. */
 const misreported =
-  '[contenteditable]:not([contenteditable="false"]), audio[controls], video[controls]';
+  '[contenteditable]:not([contenteditable="false"], [tabindex]), :is(audio, video)[controls]:not([tabindex])';
 
-/** Elements that Tab visits in the panel, in order. */
-function tabStops(panel: HTMLElement) {
-  const elements = focusable(panel);
-  const order = ({ tabIndex }: HTMLElement) =>
-    tabIndex > 0 ? tabIndex : Number.MAX_SAFE_INTEGER;
-  return elements
-    .filter(
-      (element) =>
-        !isRadio(element) ||
-        element.checked ||
-        !elements.some(
-          (other) =>
-            isRadio(other) && other.checked && sameTabStop(other, element)
-        )
-    )
-    .sort((a, b) => order(a) - order(b));
+/** Focus the first or last element in the panel that accepts it. */
+function focusEdge(panel: HTMLElement, last: boolean) {
+  const elements = descendants(panel).filter(
+    (element) => element.tabIndex >= 0 || element.matches(misreported)
+  );
+  if (last) elements.reverse();
+  for (const element of elements) {
+    // Tab enters a group of radios at the checked one.
+    const target =
+      elements.find(
+        (other) =>
+          isRadio(element) &&
+          isRadio(other) &&
+          other.checked &&
+          other.name === element.name &&
+          other.form === element.form
+      ) ?? element;
+    target.focus();
+    if (deepActiveElement(panel.ownerDocument) === target) return;
+  }
+  panel.focus();
 }
 
-function focusable(root: ParentNode): HTMLElement[] {
+function descendants(root: ParentNode): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>('*')).flatMap(
     (element) => [
-      ...(isFocusable(element) ? [element] : []),
-      ...(element.shadowRoot ? focusable(element.shadowRoot) : []),
+      element,
+      ...(element.shadowRoot ? descendants(element.shadowRoot) : []),
     ]
-  );
-}
-
-function isFocusable(element: HTMLElement) {
-  return (
-    element.matches(
-      `button, a[href], input, select, textarea, summary, iframe, [tabindex], ${misreported}`
-    ) &&
-    (element.tabIndex >= 0 ||
-      (element.matches(misreported) && !element.hasAttribute('tabindex'))) &&
-    !element.matches(':disabled') &&
-    !element.closest('[inert]') &&
-    element.getClientRects().length > 0 &&
-    getComputedStyle(element).visibility !== 'hidden'
   );
 }
 
 function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
   const active = root.activeElement;
-  return active?.shadowRoot ? deepActiveElement(active.shadowRoot) : active;
+  return (active?.shadowRoot && deepActiveElement(active.shadowRoot)) ?? active;
 }
 
-/** Tab visits a group of radios with the same name only once. */
-function sameTabStop(a: Element | null, b: Element) {
-  if (a === b) return true;
-  if (!isRadio(a) || !isRadio(b)) return false;
-  return a.name !== '' && a.name === b.name && a.form === b.form;
-}
-
-function isRadio(element: Element | null): element is HTMLInputElement {
-  return !!element?.matches('input[type="radio"]');
+function isRadio(element: Element): element is HTMLInputElement {
+  return element.matches('input[type="radio"]');
 }
