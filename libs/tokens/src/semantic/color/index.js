@@ -235,8 +235,8 @@ export default {
       }),
       warning: withSchemes({
         surface: {
-          dark: '{color.palette.margin.500}',
-          light: '{color.palette.margin.500}',
+          dark: '{color.palette.margin.400}',
+          light: '{color.palette.margin.400}',
         },
         border: {
           dark: '{color.palette.margin.700}',
@@ -247,8 +247,8 @@ export default {
       }),
       danger: withSchemes({
         surface: {
-          dark: '{color.palette.error.500}',
-          light: '{color.palette.error.500}',
+          dark: '{color.palette.error.650}',
+          light: '{color.palette.error.650}',
         },
         border: {
           dark: '{color.palette.error.700}',

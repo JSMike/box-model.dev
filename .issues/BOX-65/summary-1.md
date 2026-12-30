@@ -4,7 +4,7 @@
 
 **Prompt/Ask:** Bring the RSD library and both repositories up to date using the supported Nx
 migration process, validate RSD against recent web-library work, and establish a reliable
-cross-platform foundation for TimeBox.
+cross-platform foundation for consuming apps.
 
 ## Completed
 
