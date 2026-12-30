@@ -130,8 +130,8 @@ npx nx run-many -t lint
 # Format code
 npx nx format:write
 
-# Build everything
-npx nx run-many -t build
+# Build everything, except the Expo cloud build
+npm run build
 ```
 
 See `AI-README.md` for detailed conventions and `AI-WORKFLOW.md` for issue tracking.
