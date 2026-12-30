@@ -166,5 +166,5 @@ describe('Component', () => {
 Design tokens are defined as StyleX variables in `libs/rsd/src/tokens.stylex.ts`. These are generated from Style Dictionary and imported into each component:
 
 ```tsx
-import { buttonTokens, cardTokens } from '../tokens/tokens.stylex';
+import { buttonTokens, cardTokens } from '../tokens.stylex';
 ```
