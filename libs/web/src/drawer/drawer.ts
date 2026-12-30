@@ -169,6 +169,7 @@ export class Drawer extends LitElement {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;
         this.dialogElement.showModal();
+        this.overlayName.update();
         this.updateComplete.then(() => this.syncClosePresence(this.closeSlot));
       } else if (!this.open && this.dialogElement.open) {
         this.dialogElement.close();

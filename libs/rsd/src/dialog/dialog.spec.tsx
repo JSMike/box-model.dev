@@ -141,11 +141,12 @@ describe('Dialog', () => {
     expect(layer('B')).toBeGreaterThan(layer('A'));
   });
 
-  it('works in a shadow root', () => {
+  it.each(['open', 'closed'] as const)('works in %s shadow roots', (mode) => {
     const host = document.body.appendChild(document.createElement('div'));
     const outside = document.body.appendChild(document.createElement('div'));
     const container = document.createElement('div');
-    host.attachShadow({ mode: 'open' }).append(container);
+    const shadow = host.attachShadow({ mode });
+    shadow.append(container);
     const { unmount } = render(
       <Dialog open title="Embedded">
         <button>Save</button>
@@ -156,7 +157,11 @@ describe('Dialog', () => {
     const save = [...container.querySelectorAll('button')].at(-1)!;
     save.focus();
     fireEvent.keyDown(save, { key: 'Tab', composed: true });
-    expect(host.shadowRoot?.activeElement).toBe(save);
+    expect(shadow.activeElement).toBe(save);
+    // The guard after the panel sends focus back to the first control.
+    const guards = container.querySelectorAll<HTMLElement>('[aria-hidden]');
+    guards[guards.length - 1].focus();
+    expect(shadow.activeElement).toBe(container.querySelector('button'));
     unmount();
     expect(outside.inert).toBeFalsy();
     host.remove();

@@ -151,6 +151,8 @@ const misreported =
 
 /** Focus the first or last element in the panel that accepts it. */
 function focusEdge(panel: HTMLElement, last: boolean) {
+  // The panel's own root also works in a closed shadow root.
+  const root = panel.getRootNode() as Document | ShadowRoot;
   const elements = descendants(panel).filter(
     (element) => element.tabIndex >= 0 || element.matches(misreported)
   );
@@ -164,7 +166,7 @@ function focusEdge(panel: HTMLElement, last: boolean) {
       );
     for (const target of [checked || element, element]) {
       target.focus();
-      if (deepActiveElement(panel.ownerDocument) === target) return;
+      if (deepActiveElement(root) === target) return;
     }
   }
   panel.focus();

@@ -1,6 +1,7 @@
 import type { LitElement, ReactiveController } from 'lit';
 
-const HEADING = ':is(h1, h2, h3, h4, h5, h6):not([role]), [role="heading"]';
+const HEADING =
+  ':is(h1, h2, h3, h4, h5, h6):not([role="none"], [role="presentation"]), [role="heading"]';
 
 /** `label` is the explicit accessible name. */
 type OverlayHost = LitElement & { label: string };
@@ -26,7 +27,7 @@ export class OverlayName implements ReactiveController {
     this.update();
   }
 
-  /** Call when the content of the heading slot changes. */
+  /** Call when the heading slot changes, and after opening: then hidden headings can be told apart. */
   update() {
     const { renderRoot, label } = this.host;
     const dialog = renderRoot.querySelector('dialog');
@@ -40,7 +41,7 @@ export class OverlayName implements ReactiveController {
     this.changes.disconnect();
     for (const element of slotted) {
       this.changes.observe(element, {
-        attributeFilter: ['aria-label', 'hidden', 'role'],
+        attributes: true,
         characterData: true,
         childList: true,
         subtree: true,
@@ -53,11 +54,12 @@ export class OverlayName implements ReactiveController {
         ? [element]
         : Array.from(element.querySelectorAll(HEADING))
     );
-    // The overlay itself can still be hidden while it opens.
-    const visible = headings.filter(
-      (element) => element.closest('[hidden]')?.contains(this.host) ?? true
+    const exposed = headings.filter(
+      (element) =>
+        !element.closest('[aria-hidden="true"]') &&
+        (element.checkVisibility?.() ?? true)
     );
-    const heading = visible.find(text) ?? headings[0];
+    const heading = exposed.find(text) ?? headings.find(text) ?? headings[0];
     const name =
       explicit ||
       (heading ? text(heading) : slotted.map(text).join(' ').trim());
@@ -74,6 +76,6 @@ export class OverlayName implements ReactiveController {
 }
 
 function text(element: Element) {
-  const content = element.getAttribute('aria-label') || element.textContent;
-  return (content ?? '').replace(/\s+/g, ' ').trim();
+  const label = element.getAttribute('aria-label')?.trim();
+  return (label || element.textContent || '').replace(/\s+/g, ' ').trim();
 }

@@ -177,9 +177,15 @@ async function checkFocus(page, report, scope) {
       controls
     );
     // Tab visits only one radio of a group.
-    const group = ({ type, name, form }) =>
-      type === 'radio' && name
-        ? all.filter((other) => other.name === name && other.form === form)
+    const group = (element) =>
+      element.type === 'radio' && element.name
+        ? all.filter(
+            (other) =>
+              other.type === 'radio' &&
+              other.name === element.name &&
+              other.form === element.form &&
+              other.getRootNode() === element.getRootNode()
+          )
         : [];
     return all
       .filter(
@@ -245,10 +251,7 @@ async function tabThrough(page, key, { measure = false } = {}) {
  */
 async function measureFocusIndicator(page) {
   const box = await page.evaluate(() => {
-    const { focusStop } = globalThis;
-    focusStop.scrollIntoView({ block: 'nearest' });
-    // Tab selects the text in a field, which would count as an indicator.
-    if (focusStop.selectionEnd) focusStop.setSelectionRange(0, 0);
+    globalThis.focusStop.scrollIntoView({ block: 'nearest' });
     const { x, y, width, height } =
       globalThis.focusStop.getBoundingClientRect();
     return { x, y, width, height };

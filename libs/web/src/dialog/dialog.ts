@@ -60,6 +60,7 @@ export class Dialog extends LitElement {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;
         this.dialogElement.showModal();
+        this.overlayName.update();
       } else if (!this.open && this.dialogElement.open) {
         this.dialogElement.close();
         this.hidden = true;

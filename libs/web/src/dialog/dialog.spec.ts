@@ -137,7 +137,9 @@ describe('dialog-box', () => {
     const next = document.createElement('h3');
     next.textContent = 'Archive member';
     replacement.after(next);
-    replacement.hidden = true;
+    // jsdom has no layout.
+    replacement.checkVisibility = () => false;
+    replacement.className = 'desktop-only';
     await nextFrame();
     expect(dialog?.getAttribute('aria-label')).to.equal('Archive member');
   });
