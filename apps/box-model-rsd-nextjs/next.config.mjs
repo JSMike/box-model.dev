@@ -70,19 +70,15 @@ const stylexConfig = {
   stylexImports: ['@stylexjs/stylex', { from: 'react-strict-dom', as: 'css' }],
 };
 
-const plugins = [withNx];
+// Wrap the plain config object first. `composePlugins` returns a function, and
+// spreading or wrapping that would drop every setting above.
+const stylexWrapped = withStylexTurbopack(stylexConfig)(nextConfig);
 
-// Compose plugins, then wrap with StyleX
-const baseConfig = composePlugins(...plugins)(nextConfig);
-const stylexWrapped = withStylexTurbopack(stylexConfig)(baseConfig);
-
-// Apply turbopack config after StyleX plugin wrapper
-export default {
+export default composePlugins(withNx)({
   ...stylexWrapped,
   turbopack: {
-    ...(stylexWrapped.turbopack ?? {}),
+    ...stylexWrapped.turbopack,
     resolveAlias: {
-      ...(stylexWrapped.turbopack?.resolveAlias ?? {}),
       'react-native': 'react-native-web',
       'react-native/Libraries/Utilities/codegenNativeComponent':
         './src/lib/codegenNativeComponent.ts',
@@ -98,4 +94,4 @@ export default {
       '.json',
     ],
   },
-};
+});

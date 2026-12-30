@@ -1,5 +1,7 @@
+import { createElement } from 'react';
 import type { Preview } from '@storybook/react';
 import { withThemeByClassName } from '@storybook/addon-themes';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Import RSD directive (required by react-strict-dom)
 import '../src/strict.css';
@@ -8,6 +10,8 @@ import './storybook.css';
 
 export const preview: Preview = {
   decorators: [
+    // The apps render this around every screen.
+    (Story) => createElement(SafeAreaProvider, null, createElement(Story)),
     withThemeByClassName({
       themes: {
         light: 'rsd-theme-light',

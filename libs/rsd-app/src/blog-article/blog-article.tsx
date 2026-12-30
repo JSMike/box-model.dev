@@ -1,5 +1,4 @@
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -40,12 +39,28 @@ const styles = css.create({
     flexDirection: 'column',
     gap: spaceTokens.scale250,
   },
-  pagePadding: (padding: number) => ({
-    paddingTop: padding,
-    paddingBottom: padding,
-    paddingLeft: padding,
-    paddingRight: padding,
-  }),
+  pagePadding: {
+    paddingTop: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingBottom: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingLeft: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingRight: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+  },
   header: {
     display: 'flex',
     flexDirection: 'column',
@@ -91,9 +106,6 @@ export function BlogArticleScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<BlogArticleRouteProp>();
   const { slug } = route.params;
-  const { width } = useWindowDimensions();
-  const pagePadding =
-    width >= 960 ? 40 : width >= 720 ? 32 : 24;
 
   const post = getPostBySlug(slug);
 
@@ -121,7 +133,7 @@ export function BlogArticleScreen() {
 
   return (
     <AppShell activeRoute="Blogs">
-      <html.main style={[styles.page, styles.pagePadding(pagePadding)]}>
+      <html.main style={[styles.page, styles.pagePadding]}>
         <html.article style={styles.header}>
           <html.p style={styles.date}>
             {intlDate.format(parseBlogDate(post.date))}

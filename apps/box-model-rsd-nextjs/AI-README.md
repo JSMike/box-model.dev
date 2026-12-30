@@ -62,18 +62,20 @@ The build setup for StyleX with Turbopack in a monorepo is complex. **DO NOT mod
 
 - Uses `@stylexswc/nextjs-plugin/turbopack` for StyleX compilation
 - **MUST apply turbopack aliases AFTER the StyleX wrapper** to preserve them
-- Requires `transpilePackages` for workspace libraries
+- **MUST call `composePlugins` last.** It returns a function, so wrapping or spreading its result drops
+  every other setting
+- Requires `transpilePackages` for workspace libraries and for React Native packages with `.web.js` files
 
 ```javascript
-// Order matters: aliases must be set AFTER StyleX wrapper
-const stylexWrapped = withStylexTurbopack(stylexConfig)(baseConfig);
-export default {
+// Order matters: StyleX wrapper, then aliases, then Nx
+const stylexWrapped = withStylexTurbopack(stylexConfig)(nextConfig);
+export default composePlugins(withNx)({
   ...stylexWrapped,
   turbopack: {
-    ...(stylexWrapped.turbopack ?? {}),
+    ...stylexWrapped.turbopack,
     resolveAlias: { /* aliases here */ },
   },
-};
+});
 ```
 
 #### 2. StyleX Token Resolution
@@ -119,6 +121,8 @@ Modifies the react-strict-dom preset to:
 - Set correct `rootDir` for monorepo
 - Set `themeFileExtension: '.stylex'` for token files
 - Add `@box-model/tokens/*` alias
+- Match the class names SWC writes in `next.config.mjs`. When they differ, elements lose their styles
+  without an error
 
 ## Route Structure
 

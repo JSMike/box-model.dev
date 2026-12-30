@@ -1,5 +1,4 @@
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { css, html } from 'react-strict-dom';
@@ -186,12 +185,28 @@ const styles = css.create({
       '@media (min-width: 960px)': spaceTokens.scale600,
     },
   },
-  pagePadding: (padding: number) => ({
-    paddingTop: padding,
-    paddingBottom: padding,
-    paddingLeft: padding,
-    paddingRight: padding,
-  }),
+  pagePadding: {
+    paddingTop: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingBottom: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingLeft: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingRight: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+  },
   canvas: {
     backgroundColor: colorBackgroundTokens.canvas,
   },
@@ -384,13 +399,10 @@ export function HomeScreen() {
   const navigation = useNavigation<
     NativeStackNavigationProp<RootStackParamList, 'Home'>
   >();
-  const { width } = useWindowDimensions();
-  const pagePadding =
-    width >= 960 ? 40 : width >= 720 ? 32 : 24;
 
   return (
     <AppShell activeRoute="Home">
-      <html.main style={[styles.page, styles.pagePadding(pagePadding), styles.canvas]}>
+      <html.main style={[styles.page, styles.pagePadding, styles.canvas]}>
         <html.section style={styles.hero}>
           <html.div style={styles.heroCopy}>
             <html.div style={styles.heroHeadline}>
