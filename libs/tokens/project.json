@@ -14,6 +14,7 @@
           "cp libs/tokens/package.dist.json dist/libs/tokens/package.json",
           "cp dist/libs/tokens/_tokens.scss libs/web/src/styles/_tokens.scss",
           "cp dist/libs/tokens/tokens.stylex.ts libs/rsd/src/tokens.stylex.ts",
+          "mkdir -p libs/rsd-app/src/tokens",
           "cp dist/libs/tokens/tokens.stylex.ts libs/rsd-app/src/tokens/tokens.stylex.ts"
         ],
         "parallel": false
