@@ -1,8 +1,5 @@
 import type { LitElement, ReactiveController } from 'lit';
 
-const HEADING =
-  ':is(h1, h2, h3, h4, h5, h6):not([role="none"], [role="presentation"]), [role="heading"]';
-
 /** `label` is the explicit accessible name. */
 type OverlayHost = LitElement & { label: string };
 
@@ -23,9 +20,22 @@ export class OverlayName implements ReactiveController {
     host.addController(this);
   }
 
+  hostConnected() {
+    window.addEventListener('resize', this.onResize);
+  }
+
+  hostDisconnected() {
+    window.removeEventListener('resize', this.onResize);
+  }
+
   hostUpdated() {
     this.update();
   }
+
+  /** Media queries can swap one heading for another. */
+  private readonly onResize = () => {
+    if (this.host.renderRoot?.querySelector('dialog')?.open) this.update();
+  };
 
   /** Call when the heading slot changes, and after opening: then hidden headings can be told apart. */
   update() {
@@ -49,17 +59,14 @@ export class OverlayName implements ReactiveController {
     }
 
     const explicit = label?.trim();
-    const headings = slotted.flatMap((element) =>
-      element.matches(HEADING)
-        ? [element]
-        : Array.from(element.querySelectorAll(HEADING))
-    );
-    const exposed = headings.filter(
-      (element) =>
-        !element.closest('[aria-hidden="true"]') &&
-        (element.checkVisibility?.() ?? true)
-    );
-    const heading = exposed.find(text) ?? headings.find(text) ?? headings[0];
+    const headings = slotted
+      .flatMap((element) => [element, ...element.querySelectorAll('*')])
+      .filter(isHeading);
+    // Every heading is hidden until the overlay opens. After that, a hidden one beats no name.
+    const heading =
+      headings.filter(isExposed).find(text) ??
+      headings.find(text) ??
+      headings[0];
     const name =
       explicit ||
       (heading ? text(heading) : slotted.map(text).join(' ').trim());
@@ -73,6 +80,29 @@ export class OverlayName implements ReactiveController {
       dialog.removeAttribute('aria-label');
     }
   }
+}
+
+function isHeading(element: Element) {
+  // With another role, such as `tab`, an `h2` is not a heading to assistive technology.
+  const role = element.getAttribute('role')?.trim();
+  return role ? role === 'heading' : /^h[1-6]$/.test(element.localName);
+}
+
+/** Whether assistive technology gets the heading. */
+function isExposed(heading: Element) {
+  if (
+    heading.closest('[aria-hidden="true" i]') ||
+    getComputedStyle(heading).visibility === 'hidden'
+  ) {
+    return false;
+  }
+  // `display: contents` leaves no box to check, so look at the one around it.
+  let box: Element | null = heading;
+  while (box && getComputedStyle(box).display === 'contents') {
+    box = box.parentElement;
+  }
+  // Test environments without layout may not have it.
+  return box?.checkVisibility?.() ?? true;
 }
 
 function text(element: Element) {

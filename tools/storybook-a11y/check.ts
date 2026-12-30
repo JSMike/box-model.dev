@@ -6,7 +6,8 @@
  * Every story is checked in every theme. Canvas stories are also checked with each other value of
  * their select and boolean controls, one control at a time. Each state gets:
  * - an axe run, and a check that nothing threw
- * - a Tab walk that must reach every control and show a visible focus indicator on every stop
+ * - a Tab walk that must reach every control and show a visible focus indicator on every stop, and
+ *   a Shift+Tab walk that must reach every control too
  * - when it has an "Open ..." button: the same checks on the opened overlay, plus its accessible
  *   name (from its heading, and an explicit one without a heading), focus containment in both
  *   directions, Escape and focus return
@@ -190,6 +191,7 @@ async function checkAxe(page: Page, report: Report) {
 
 async function checkFocus(page: Page, report: Report, scope: string) {
   const { stops } = await tabThrough(page, 'Tab', { measure: true });
+  await checkReach(page, report, scope, 'Tab');
   for (const { name, indicator = 0 } of stops) {
     checked.focusStops++;
     if (!(indicator >= 1)) {
@@ -198,6 +200,17 @@ async function checkFocus(page: Page, report: Report, scope: string) {
     }
   }
 
+  await tabThrough(page, 'Shift+Tab');
+  await checkReach(page, report, scope, 'Shift+Tab');
+}
+
+/** Reports the controls that the last `tabThrough` did not visit. */
+async function checkReach(
+  page: Page,
+  report: Report,
+  scope: string,
+  key: string
+) {
   const skipped = await page.evaluate((selector) => {
     const controls = (root: Element | ShadowRoot): Element[] =>
       Array.from(root.querySelectorAll('*')).flatMap((element) => [
@@ -236,7 +249,7 @@ async function checkFocus(page: Page, report: Report, scope: string) {
           `<${localName}> ${textContent.trim().slice(0, 40)}`
       );
   }, scope);
-  for (const control of skipped) report(`Tab does not reach ${control}`);
+  for (const control of skipped) report(`${key} does not reach ${control}`);
 }
 
 /**
@@ -290,6 +303,14 @@ async function tabThrough(page: Page, key: string, { measure = false } = {}) {
  * outline around the element.
  */
 async function measureFocusIndicator(page: Page) {
+  // Tab selects the text in a field, which would count as an indicator. Email and number fields have
+  // no script access to their selection, but the arrow key clears it in all of them.
+  const isField = await page.evaluate(() =>
+    globalThis.focusStop.matches(
+      'textarea, input:not([type="radio"], [type="checkbox"], [type="range"])'
+    )
+  );
+  if (isField) await page.keyboard.press('ArrowRight');
   const box = await page.evaluate(() => {
     globalThis.focusStop.scrollIntoView({ block: 'nearest' });
     const { x, y, width, height } =

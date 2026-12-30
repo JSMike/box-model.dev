@@ -1,4 +1,5 @@
 import { fixture, html, nextFrame } from '@open-wc/testing';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { vi } from 'vitest';
 import './dialog';
 import type { Dialog } from './dialog';
@@ -114,6 +115,23 @@ describe('dialog-box', () => {
     expect(dialog?.ariaLabelledByElements).to.deep.equal([heading]);
   });
 
+  it.each([
+    ['hidden with CSS', '<h2 style="visibility: hidden">Old</h2>'],
+    ['hidden from assistive technology', '<h2 aria-hidden="TRUE">Old</h2>'],
+    ['with another role', '<h2 role="tab">Old</h2>'],
+  ])('is not named by a heading %s', async (_, other) => {
+    const element = await fixture<Dialog>(html`
+      <dialog-box open>
+        <dialog-header-box slot="header">
+          ${unsafeHTML(other)}
+          <h2>Invite member</h2>
+        </dialog-header-box>
+      </dialog-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    expect(dialog?.getAttribute('aria-label')).to.equal('Invite member');
+  });
+
   it('follows a heading that changes while open', async () => {
     const element = await fixture<Dialog>(html`
       <dialog-box open>
@@ -142,6 +160,10 @@ describe('dialog-box', () => {
     replacement.className = 'desktop-only';
     await nextFrame();
     expect(dialog?.getAttribute('aria-label')).to.equal('Archive member');
+
+    replacement.checkVisibility = () => true;
+    window.dispatchEvent(new Event('resize'));
+    expect(dialog?.getAttribute('aria-label')).to.equal('Remove member');
   });
 
   it('can be constructed on a server, which has no MutationObserver', () => {

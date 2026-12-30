@@ -98,8 +98,6 @@ export async function launchStorybook(library: string) {
         content: `
           /* An RSD modal locks scrolling. In a short body, axe ignores the modal's text as clipped. */
           body { min-height: 100vh }
-          /* Tab selects the text in a field, which would count as a focus indicator. */
-          ::selection { background: transparent }
         `,
       });
       await settle(page);
