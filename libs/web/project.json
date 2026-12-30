@@ -50,6 +50,7 @@
     },
     "build-storybook": {
       "executor": "@nx/storybook:build",
+      "dependsOn": ["^build-lib"],
       "outputs": ["{options.outputDir}"],
       "options": {
         "outputDir": "dist/storybook/web",
@@ -65,7 +66,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build-storybook"],
       "options": {
-        "command": "node libs/web/accessibility/axe-storybook.mjs"
+        "command": "tsx tools/storybook-a11y/check.ts web"
       }
     },
     "test": {

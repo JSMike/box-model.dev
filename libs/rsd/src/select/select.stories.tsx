@@ -13,6 +13,7 @@ const meta: Docs = {
   args: {
     fullwidth: false,
     placeholder: 'Choose an option',
+    'aria-label': 'Greek letter',
     value: '',
   },
   docs: {
@@ -23,6 +24,18 @@ const meta: Docs = {
         description: 'Expands the control to fill its container.',
         defaultValue: false,
         options: [true, false],
+      },
+      id: {
+        type: 'string',
+        description: 'Forwarded to the control, for a `<label for>`.',
+      },
+      'aria-label': {
+        type: 'string',
+        description: 'Accessible name when there is no visible label.',
+      },
+      'aria-describedby': {
+        type: 'string',
+        description: 'ID of help or error text for the control.',
       },
     },
     events: {

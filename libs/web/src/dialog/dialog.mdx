@@ -8,6 +8,9 @@ import { ComponentDocs } from '@box-model/storybook-utils';
 
 Wrapper around the native `<dialog>` element with square styling and optional footer actions.
 
+The heading in the `header` slot names the dialog for assistive technology. Without a visible heading,
+or when another component renders it in its own shadow root, set `label` instead.
+
 <Source
   dark={true}
   format='dedent'

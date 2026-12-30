@@ -10,6 +10,10 @@
     #{tokens.$component-card-shadow-rest}
   );
 
+  /** Focus ring for the widget. */
+  --widget-ring: 0 0 0 var(--widget-ring-offset)
+    #{tokens.$color-focus-shadow};
+
   /**
    * Border color
    * for the widget chrome.

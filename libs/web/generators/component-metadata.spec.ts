@@ -96,8 +96,13 @@ describe('CEM generators', () => {
     expect(component.cssProperties.map((prop) => prop.name).sort()).toEqual([
       '--widget-bg',
       '--widget-border',
+      '--widget-ring',
       '--widget-shadow',
     ]);
+    expect(
+      component.cssProperties.find((prop) => prop.name === '--widget-ring')
+        ?.default
+    ).toBe('0 0 0 var(--widget-ring-offset) #{tokens.$color-focus-shadow}');
     expect(
       component.cssProperties.find((prop) => prop.name === '--widget-bg')
         ?.description

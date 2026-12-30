@@ -54,7 +54,10 @@ const styles = css.create({
     ':focus': {
       borderColor: inputTokens.borderColorFocus,
       boxShadow: inputTokens.focusShadow,
-      outlineStyle: 'none',
+      // Forced colors removes the shadow and shows this outline instead.
+      outlineWidth: '2px',
+      outlineStyle: 'solid',
+      outlineColor: 'transparent',
     },
   },
   disabled: {

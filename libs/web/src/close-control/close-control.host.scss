@@ -58,6 +58,5 @@ button:active {
 }
 
 button:focus-visible {
-  outline: 2px solid var(--close-control-icon-color);
-  outline-offset: 2px;
+  @include theme.focus-ring;
 }

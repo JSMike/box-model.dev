@@ -6,6 +6,7 @@
  */
 import type { ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
+import { focusRing } from '../utils/focus-ring';
 import { isNative, openURL } from '../utils/linking';
 import {
   buttonTokens,
@@ -185,6 +186,7 @@ export function Button({
 }: ButtonProps) {
   const styleProps = [
     styles.base,
+    focusRing,
     styles[size],
     styles[variant],
     variant === 'navigation' &&

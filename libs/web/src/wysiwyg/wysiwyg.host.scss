@@ -41,7 +41,7 @@
   /** Wysiwyg transition easing. */
   --wysiwyg-transition-easing: #{tokens.$motion-interaction-press-easing};
   /** Wysiwyg focus shadow. */
-  --wysiwyg-focus-shadow: #{tokens.$shadow-glow-focus};
+  --wysiwyg-focus-shadow: 0 0 0 2px var(--wysiwyg-border-color-focus);
   /** Wysiwyg placeholder color. */
   @include theme.custom-property('wysiwyg-placeholder-color', 'box-model-text-secondary');
 }

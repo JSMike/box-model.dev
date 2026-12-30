@@ -56,6 +56,30 @@ const meta: Docs = {
         defaultValue: false,
         options: [true, false],
       },
+      buttonRef: {
+        type: 'Ref<HTMLButtonElement>',
+        description: 'Forwarded to the button, for example to return focus. Ignored for web links.',
+      },
+      'aria-label': {
+        type: 'string',
+        description: 'Accessible name when the content is not descriptive text.',
+      },
+      'aria-describedby': {
+        type: 'string',
+        description: 'ID of text that describes the button.',
+      },
+      'aria-haspopup': {
+        type: "'menu' | 'dialog' | 'listbox' | 'tree' | 'grid'",
+        description: 'Kind of popup the button opens.',
+      },
+      'aria-expanded': {
+        type: 'boolean',
+        description: 'Whether the controlled element is open.',
+      },
+      'aria-controls': {
+        type: 'string',
+        description: 'ID of the element the button controls.',
+      },
     },
   },
 };

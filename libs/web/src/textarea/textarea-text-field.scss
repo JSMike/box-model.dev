@@ -34,8 +34,9 @@
 
   &:focus {
     border-color: var(--textarea-border-color-focus, #{theme.value('box-model-border-focus')});
-    outline: none;
-    box-shadow: var(--textarea-focus-shadow, #{tokens.$shadow-glow-focus});
+    // Forced colors removes the shadow and shows this outline instead.
+    outline: 2px solid transparent;
+    box-shadow: var(--textarea-focus-shadow, 0 0 0 2px #{theme.value('box-model-border-focus')});
   }
 
   &:disabled {

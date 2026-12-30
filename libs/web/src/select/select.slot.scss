@@ -41,8 +41,9 @@ select-box {
 
   select:focus {
     border-color: var(--select-border-color-focus);
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--select-border-color-focus) 25%, transparent);
+    /* Forced colors removes the shadow and shows this outline instead. */
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px var(--select-border-color-focus);
   }
 
   select:disabled {

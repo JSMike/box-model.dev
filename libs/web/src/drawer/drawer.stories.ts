@@ -26,6 +26,10 @@ const meta: Docs = {
       control: 'text',
       description: 'Optional heading',
     },
+    label: {
+      control: 'text',
+      description: 'Accessible name for a drawer without a heading',
+    },
     body: {
       control: 'text',
       description: 'Drawer body content',
@@ -39,6 +43,7 @@ const meta: Docs = {
     placement: 'right',
     noBackdropClose: false,
     heading: 'Filters',
+    label: '',
     body: 'Adjust filters and hit apply to refine the results.',
     showCloseControl: true,
   },
@@ -65,6 +70,11 @@ const meta: Docs = {
           defaultValue: 'right',
           options: placements,
         },
+        label: {
+          type: 'string',
+          description:
+            'Accessible name for a drawer without a visible heading. Overrides the heading when both are set.',
+        },
       },
       events: {
         close: {
@@ -74,7 +84,7 @@ const meta: Docs = {
       },
       slots: {
         heading: {
-          description: 'Heading content for the drawer.',
+          description: 'Heading content for the drawer. Its heading element names the drawer.',
         },
         '': {
           description: 'Main drawer body content.',
@@ -135,7 +145,7 @@ const meta: Docs = {
 export default meta;
 
 export const Canvas: Story = {
-  render: ({ placement, noBackdropClose, heading, body, showCloseControl }) => {
+  render: ({ placement, noBackdropClose, heading, label, body, showCloseControl }) => {
     const drawerRef = createRef<Drawer>();
     const openDrawer = () => {
       if (drawerRef.value) {
@@ -151,6 +161,7 @@ export const Canvas: Story = {
         ${ref(drawerRef)}
         placement=${placement}
         ?no-backdrop-close=${noBackdropClose}
+        label=${label || nothing}
       >
         ${heading
           ? html`<drawer-header-box slot="heading"><h2>${heading}</h2></drawer-header-box>`

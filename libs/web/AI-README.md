@@ -147,6 +147,11 @@ export const Primary: Story = {
 
 Run: `npx nx test web`
 
+`npx nx test-a11y web` opens every story in Chromium. It runs axe, requires that Tab reaches every
+control with a visible focus indicator, and fails on errors. To cover a new variant, give the Canvas story a select or
+boolean control for it: the check tries each value, one control at a time. To cover an overlay, open
+it from a button named "Open ...": the check then tests its name, focus and Escape.
+
 Tests use Vitest with jsdom:
 
 ```typescript

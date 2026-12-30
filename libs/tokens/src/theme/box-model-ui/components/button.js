@@ -36,7 +36,7 @@ export default {
     focus: {
       ringWidth: { $value: '{size.borderWidth.thick}' },
       ringColor: { $value: '{color.focus.ring}' },
-      ringShadow: { $value: '{shadow.glow.focus}' },
+      ringShadow: { $value: '0 0 0 3px {color.focus.shadow}' },
       offset: { $value: '3px' }
     },
     primary: {

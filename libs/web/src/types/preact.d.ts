@@ -75,6 +75,7 @@ type ComponentAttributeMap = {
     'min-width': Signalish<import('../columns/columns.js').Columns['minWidth'] | undefined>;
   };
   'dialog-box': {
+    'label': Signalish<import('../dialog/dialog.js').Dialog['label'] | undefined>;
     'no-backdrop-close': Signalish<import('../dialog/dialog.js').Dialog['noBackdropClose'] | undefined>;
     'open': Signalish<import('../dialog/dialog.js').Dialog['open'] | undefined>;
     'onclose'?: (event: CustomEvent<void>) => void;
@@ -83,6 +84,7 @@ type ComponentAttributeMap = {
     'orientation': Signalish<import('../divider/divider.js').Divider['orientation'] | undefined>;
   };
   'drawer-box': {
+    'label': Signalish<import('../drawer/drawer.js').Drawer['label'] | undefined>;
     'no-backdrop-close': Signalish<import('../drawer/drawer.js').Drawer['noBackdropClose'] | undefined>;
     'open': Signalish<import('../drawer/drawer.js').Drawer['open'] | undefined>;
     'placement': Signalish<import('../drawer/drawer.js').Drawer['placement'] | undefined>;

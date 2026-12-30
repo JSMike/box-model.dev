@@ -115,12 +115,13 @@ Import `@box-model/web/columns` and `@box-model/web/card`.
 ```
 
 Import `@box-model/web/dialog`, `@box-model/web/button`, and
-`@box-model/web/close-control`. Set the `open` property to show it and listen for `close`.
+`@box-model/web/close-control`. Set the `open` property to show it and listen for `close`. The heading
+names the dialog. Set `label` when there is none.
 
 ## dialog-footer-box
 
 ```html
-<dialog-box>
+<dialog-box label="Welcome">
   <p>Dialog content.</p>
   <dialog-footer-box slot="footer">
     <button-box><button type="button">Continue</button></button-box>
@@ -165,7 +166,8 @@ Import `@box-model/web/divider`.
 ```
 
 Import `@box-model/web/drawer`, `@box-model/web/button`, and
-`@box-model/web/close-control`. Set the `open` property to show it.
+`@box-model/web/close-control`. Set the `open` property to show it. The heading names the drawer. Set
+`label` when there is none.
 
 ## drawer-header-box
 

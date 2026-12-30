@@ -15,6 +15,7 @@ const meta: Docs = {
   args: {
     fullwidth: false,
     placeholder: 'Enter text',
+    'aria-label': 'Example text',
     value: '',
     disabled: false,
     readOnly: false,
@@ -39,6 +40,22 @@ const meta: Docs = {
         description: 'Renders the control as read-only.',
         defaultValue: false,
         options: [true, false],
+      },
+      id: {
+        type: 'string',
+        description: 'Forwarded to the control, for a `<label for>`.',
+      },
+      'aria-label': {
+        type: 'string',
+        description: 'Accessible name when there is no visible label.',
+      },
+      'aria-describedby': {
+        type: 'string',
+        description: 'ID of help or error text for the control.',
+      },
+      'aria-invalid': {
+        type: 'boolean',
+        description: 'Marks the value as invalid.',
       },
     },
     events: {

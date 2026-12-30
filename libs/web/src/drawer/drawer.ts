@@ -1,5 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { OverlayName } from '../common/overlay-name';
 import { slotStyleService } from '../common/slot-style';
 import './drawer-header';
 import hostStyles from './drawer.host.scss?inline';
@@ -31,6 +32,8 @@ export class Drawer extends LitElement {
   /** When true, backdrop clicks do not close the overlay. */
   @property({ type: Boolean, reflect: true, attribute: 'no-backdrop-close' })
   public noBackdropClose = false;
+  /** Accessible name for a drawer without a visible heading. Overrides the heading when both are set. */
+  @property({ type: String }) public label = '';
   /** Placement of the drawer. */
   @property({ type: String, reflect: true }) public placement: DrawerPlacement = 'right';
   @state() private hasHeading = false;
@@ -42,6 +45,7 @@ export class Drawer extends LitElement {
   // @query('slot[name="actions"]') private actionsSlot?: HTMLSlotElement;
   @query('slot[name="close-control"]') private closeSlot?: HTMLSlotElement;
   private programmaticClose = false;
+  private readonly overlayName = new OverlayName(this, 'heading');
 
   override connectedCallback() {
     super.connectedCallback();
@@ -137,6 +141,7 @@ export class Drawer extends LitElement {
     const slot = event.target as HTMLSlotElement;
     const hasHeading = slot.assignedElements({ flatten: true }).length > 0;
     this.applyHeadingPresence(hasHeading);
+    this.overlayName.update();
   }
 
   private onActionsSlotChange(event: Event) {
@@ -164,6 +169,7 @@ export class Drawer extends LitElement {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;
         this.dialogElement.showModal();
+        this.overlayName.update();
         this.updateComplete.then(() => this.syncClosePresence(this.closeSlot));
       } else if (!this.open && this.dialogElement.open) {
         this.dialogElement.close();

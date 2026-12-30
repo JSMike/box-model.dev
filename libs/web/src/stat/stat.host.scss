@@ -56,8 +56,10 @@
 :host([trend='down']) {
   @include theme.custom-property(
     'stat-delta-color-base',
-    'box-model-feedback-danger-border'
+    'box-model-text-danger'
   );
+  /* Readable as it is. Mixing it with the text color below would wash out the red. */
+  --stat-delta-color: var(--stat-delta-color-base);
 }
 
 :host([trend='neutral']) {

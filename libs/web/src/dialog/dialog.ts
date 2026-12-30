@@ -1,5 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { OverlayName } from '../common/overlay-name';
 import { slotStyleService } from '../common/slot-style';
 import './dialog-header';
 import './dialog-footer';
@@ -31,6 +32,9 @@ export class Dialog extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'no-backdrop-close' })
   public noBackdropClose = false;
 
+  /** Accessible name for a dialog without a visible heading. Overrides the heading when both are set. */
+  @property({ type: String }) public label = '';
+
   @query('dialog') private dialogElement!: HTMLDialogElement;
   // @query('slot[name="header"]') private headerSlot?: HTMLSlotElement;
   // @query('slot[name="footer"]') private footerSlot?: HTMLSlotElement;
@@ -39,6 +43,7 @@ export class Dialog extends LitElement {
   @state() private hasFooter = false;
   @state() private hasCloseControl = false;
   private programmaticClose = false;
+  private readonly overlayName = new OverlayName(this, 'header');
 
   override connectedCallback() {
     super.connectedCallback();
@@ -55,6 +60,7 @@ export class Dialog extends LitElement {
       if (this.open && !this.dialogElement.open) {
         this.hidden = false;
         this.dialogElement.showModal();
+        this.overlayName.update();
       } else if (!this.open && this.dialogElement.open) {
         this.dialogElement.close();
         this.hidden = true;
@@ -149,6 +155,7 @@ export class Dialog extends LitElement {
     const slot = event.target as HTMLSlotElement;
     const hasHeader = slot.assignedElements({ flatten: true }).length > 0;
     this.applyHeaderPresence(hasHeader);
+    this.overlayName.update();
   }
 
   private onFooterSlotChange(event: Event) {

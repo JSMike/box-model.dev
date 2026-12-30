@@ -1184,7 +1184,8 @@ async function extractCssProperties(
       if (matchesStem(customPropMatch[1], stem) && !seen.has(name)) {
         const valueLines = [customPropMatch[2]];
         while (
-          hasUnclosedCssValue(valueLines.join('\n')) &&
+          (!valueLines[valueLines.length - 1].includes(';') ||
+            hasUnclosedCssValue(valueLines.join('\n'))) &&
           i + 1 < lines.length
         ) {
           i += 1;

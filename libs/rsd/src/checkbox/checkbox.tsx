@@ -12,6 +12,7 @@ import {
   typographyTokens,
   spaceTokens,
 } from '../tokens.stylex';
+import { focusRing } from '../utils/focus-ring';
 
 export interface CheckboxProps {
   label?: string;
@@ -42,7 +43,7 @@ const styles = css.create({
     backgroundColor: colorBorderTokens.default,
   },
   check: {
-    color: colorTextTokens.primary,
+    color: colorTextTokens.inverse,
     fontSize: '0.75rem',
     lineHeight: 1,
   },
@@ -60,7 +61,7 @@ export function Checkbox({ label, checked = false, disabled, onChange }: Checkbo
         aria-pressed={checked}
         aria-label={label}
         disabled={disabled}
-        style={[styles.box, checked && styles.boxChecked]}
+        style={[styles.box, focusRing, checked && styles.boxChecked]}
         onClick={() => onChange?.(!checked)}
       >
         {checked ? <html.span style={styles.check}>✓</html.span> : null}

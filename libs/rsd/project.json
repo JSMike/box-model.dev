@@ -45,6 +45,7 @@
     },
     "build-storybook": {
       "executor": "@nx/storybook:build",
+      "dependsOn": ["^build-lib"],
       "outputs": ["{options.outputDir}"],
       "options": {
         "outputDir": "dist/storybook/rsd",
@@ -54,6 +55,13 @@
         "ci": {
           "quiet": true
         }
+      }
+    },
+    "test-a11y": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build-storybook"],
+      "options": {
+        "command": "tsx tools/storybook-a11y/check.ts rsd"
       }
     },
     "test": {

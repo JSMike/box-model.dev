@@ -21,6 +21,10 @@ const meta: Docs = {
       description: 'Toggle the close control visibility.',
     },
     title: { control: 'text', description: 'Drawer heading.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name for a drawer without a title.',
+    },
     body: { control: 'text', description: 'Drawer body content.' },
   },
   args: {
@@ -52,6 +56,14 @@ const meta: Docs = {
         description: 'Disable closing when pressing the backdrop.',
         defaultValue: false,
         options: [true, false],
+      },
+      title: {
+        type: 'string',
+        description: 'Heading text. Also names the drawer.',
+      },
+      'aria-label': {
+        type: 'string',
+        description: 'Accessible name without a visible title. Overrides `title` when both are set.',
       },
     },
     events: {

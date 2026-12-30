@@ -5,6 +5,7 @@
  */
 import { css, html } from 'react-strict-dom';
 import { closeControlTokens, motionTokens } from '../tokens.stylex';
+import { focusRing } from '../utils/focus-ring';
 
 export interface CloseControlProps {
   /** Accessible label for the control */
@@ -51,7 +52,7 @@ export function CloseControl({ label = 'Close', onClose }: CloseControlProps) {
       type="button"
       aria-label={label}
       onClick={onClose}
-      style={styles.button}
+      style={[styles.button, focusRing]}
     >
       <html.span style={styles.icon} aria-hidden={true}>
         x

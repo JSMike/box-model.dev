@@ -41,7 +41,8 @@ const styles = css.create({
     transitionProperty: 'box-shadow',
     transitionDuration: motionTokens.durationFast,
     transitionTimingFunction: motionTokens.easingStandard,
-    overflow: 'hidden',
+    // Lets the card shrink in a row.
+    minWidth: 0,
   },
   interactive: {
     cursor: 'pointer',
@@ -74,6 +75,8 @@ const styles = css.create({
     paddingBottom: cardTokens.padding,
     paddingLeft: cardTokens.padding,
     paddingRight: cardTokens.padding,
+    // Without padding this would cut off the focus ring of a control at the edge.
+    overflow: 'hidden',
   },
 });
 

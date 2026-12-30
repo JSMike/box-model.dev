@@ -100,4 +100,76 @@ describe('Dialog', () => {
     escape();
     expect(document.activeElement).toBe(opener);
   });
+
+  it('returns focus to the page after one dialog replaces another', () => {
+    function Example() {
+      const [step, setStep] = useState('');
+      return (
+        <>
+          <button onClick={() => setStep('edit')}>Open</button>
+          {/* Declared first, but opened from the other one. */}
+          <Dialog
+            open={step === 'confirm'}
+            title="Confirm"
+            onClose={() => setStep('')}
+          />
+          <Dialog open={step === 'edit'} title="Edit">
+            <button onClick={() => setStep('confirm')}>Delete</button>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Example />);
+    const opener = openWith('Open');
+    openWith('Delete');
+    expect(document.activeElement).toBe(dialog('Confirm'));
+    escape();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('shows the last opened dialog on top', () => {
+    const both = (a: boolean, b: boolean) => (
+      <>
+        <Dialog open={b} title="B" />
+        <Dialog open={a} title="A" />
+      </>
+    );
+    const layer = (name: string) =>
+      Number(dialog(name)?.parentElement?.style.zIndex);
+    const { rerender } = render(both(true, false));
+    rerender(both(true, true));
+    expect(layer('B')).toBeGreaterThan(layer('A'));
+  });
+
+  it.each(['open', 'closed'] as const)('works in %s shadow roots', (mode) => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const outside = document.body.appendChild(document.createElement('div'));
+    const container = document.createElement('div');
+    const shadow = host.attachShadow({ mode });
+    shadow.append(container);
+    const { unmount } = render(
+      <Dialog open title="Embedded">
+        <button>Save</button>
+      </Dialog>,
+      { container }
+    );
+    expect(outside.inert).toBe(true);
+    const save = [...container.querySelectorAll('button')].at(-1)!;
+    save.focus();
+    fireEvent.keyDown(save, { key: 'Tab', composed: true });
+    expect(shadow.activeElement).toBe(save);
+    // The guard after the panel sends focus back to the first control.
+    const guards = container.querySelectorAll<HTMLElement>('[aria-hidden]');
+    guards[guards.length - 1].focus();
+    expect(shadow.activeElement).toBe(container.querySelector('button'));
+    unmount();
+    expect(outside.inert).toBeFalsy();
+    host.remove();
+    outside.remove();
+  });
+
+  it('takes an explicit name', () => {
+    render(<Dialog open title="Photo" aria-label="Image preview" />);
+    expect(dialog('Image preview')).not.toBeNull();
+  });
 });

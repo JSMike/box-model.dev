@@ -36,6 +36,9 @@
     },
     "build-storybook": {
       "executor": "@nx/storybook:build",
+      "dependsOn": [
+        "^build-lib"
+      ],
       "outputs": [
         "{options.outputDir}"
       ],

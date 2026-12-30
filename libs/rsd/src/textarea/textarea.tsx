@@ -1,8 +1,11 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
 import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
 
-export interface TextareaProps {
+export interface TextareaProps extends Pick<
+  ComponentProps<typeof html.textarea>,
+  'id' | 'aria-label' | 'aria-describedby' | 'aria-invalid'
+> {
   value?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -44,7 +47,10 @@ const styles = css.create({
     ':focus': {
       borderColor: inputTokens.borderColorFocus,
       boxShadow: inputTokens.focusShadow,
-      outlineStyle: 'none',
+      // Forced colors removes the shadow and shows this outline instead.
+      outlineWidth: '2px',
+      outlineStyle: 'solid',
+      outlineColor: 'transparent',
     },
     ':disabled': {
       backgroundColor: inputTokens.disabledBackground,
@@ -65,10 +71,12 @@ export function Textarea({
   readOnly,
   fullwidth,
   onChange,
+  ...controlProps
 }: TextareaProps) {
   return (
     <html.div style={[styles.wrapper, fullwidth && styles.fullwidth]}>
       <html.textarea
+        {...controlProps}
         value={value}
         placeholder={placeholder}
         disabled={disabled}
