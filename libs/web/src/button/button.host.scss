@@ -35,7 +35,8 @@
   /** Button focus ring offset. */
   --button-focus-ring-offset: #{tokens.$component-button-focus-offset};
   /** Button focus ring shadow. */
-  --button-focus-ring-shadow: #{tokens.$component-button-focus-ring-shadow};
+  --button-focus-ring-shadow: 0 0 0 var(--button-focus-ring-offset)
+    #{theme.value('box-model-focus-shadow')};
   /** Button transition duration. */
   --button-transition-duration: #{tokens.$component-button-transition-duration};
   /** Button transition easing. */

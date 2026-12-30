@@ -1,3 +1,5 @@
+@use '../styles/theme' as theme;
+
 banner-box {
   display: block;
 }
@@ -10,6 +12,10 @@ banner-box [slot='details'],
 banner-box [slot='actions'],
 banner-box [slot='close-control'] {
   margin: 0;
+}
+
+banner-box summary:focus-visible {
+  @include theme.focus-ring;
 }
 
 banner-box > close-control-box[slot='close-control'] {

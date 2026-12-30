@@ -1,6 +1,8 @@
 import { css, html } from 'react-strict-dom';
 import { Button } from '../button';
 import { CloseControl } from '../close-control';
+import { useModal } from '../dialog/use-modal';
+import { insetFocusRing } from '../utils/focus-ring';
 import {
   drawerTokens,
   shadowTokens,
@@ -14,6 +16,8 @@ export interface DrawerProps {
   open: boolean;
   placement?: DrawerPlacement;
   title?: string;
+  /** Accessible name for a drawer without a visible title. Overrides `title` when both are set. */
+  'aria-label'?: string;
   body?: React.ReactNode;
   actions?: React.ReactNode;
   noBackdropClose?: boolean;
@@ -48,12 +52,15 @@ const styles = css.create({
     borderRadius: 0,
     width: drawerTokens.width,
     maxWidth: drawerTokens.maxWidth,
+    maxHeight: '100%',
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
     gap: drawerTokens.bodyGap,
   },
   header: {
     display: 'flex',
+    flexShrink: 0,
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: drawerTokens.bodyGap,
@@ -70,6 +77,8 @@ const styles = css.create({
     fontWeight: typographyTokens.fontWeightSemibold,
   },
   body: {
+    minHeight: 0,
+    overflowY: 'auto',
     paddingTop: spaceTokens.insetMd,
     paddingBottom: spaceTokens.insetMd,
     paddingLeft: spaceTokens.insetLg,
@@ -85,6 +94,7 @@ const styles = css.create({
     paddingLeft: spaceTokens.insetLg,
     paddingRight: spaceTokens.insetLg,
     display: 'flex',
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: drawerTokens.footerGap,
@@ -114,6 +124,7 @@ export function Drawer({
   open,
   placement = 'right',
   title,
+  'aria-label': label = title,
   body,
   actions,
   noBackdropClose,
@@ -123,6 +134,7 @@ export function Drawer({
   onPrimaryAction,
   children,
 }: DrawerProps) {
+  const panel = useModal(open, onClose);
   if (!open) {
     return null;
   }
@@ -140,9 +152,11 @@ export function Drawer({
       onClick={handleBackdropClick}
     >
       <html.div
+        ref={panel}
+        tabIndex={-1}
         role="dialog"
         aria-modal={true}
-        aria-label={title}
+        aria-label={label}
         style={styles.panel}
         onClick={(event) => event.stopPropagation()}
       >
@@ -153,7 +167,14 @@ export function Drawer({
           </html.div>
         )}
 
-        <html.div style={styles.body}>{body ?? children}</html.div>
+        <html.div
+          role="region"
+          aria-label={label ? `${label} content` : 'Drawer content'}
+          tabIndex={0}
+          style={[styles.body, insetFocusRing]}
+        >
+          {body ?? children}
+        </html.div>
 
         {(actions || primaryActionLabel) && (
           <html.div style={styles.footer}>

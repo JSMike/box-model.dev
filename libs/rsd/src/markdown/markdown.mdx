@@ -15,6 +15,10 @@ library for your platform:
 - **Web**: Use `markdown-it`, `remark`, or similar
 - **Native**: Use `react-native-markdown-display` or similar
 
+The container styles text, not the elements inside it. Render links with
+`Link` from `@box-model/rsd/link`: the browser's default link blue is too dark
+to read on this theme.
+
 <Source
   dark={true}
   format='dedent'

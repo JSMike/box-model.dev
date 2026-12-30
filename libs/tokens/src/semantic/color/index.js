@@ -113,8 +113,8 @@ export default {
         light: '{color.palette.surface.950}',
       },
       danger: {
-        dark: '{color.palette.error.400}',
-        light: '{color.palette.error.600}',
+        dark: '{color.palette.error.100}',
+        light: '{color.palette.error.700}',
       },
     }),
     border: withSchemes({
@@ -131,8 +131,8 @@ export default {
         light: '{color.palette.border.600}',
       },
       focus: {
-        dark: '{color.palette.surface.100}',
-        light: '{color.palette.surface.500}',
+        dark: '{color.focus.ring-dark}',
+        light: '{color.focus.ring-light}',
       },
       inverse: {
         dark: '{color.palette.surface.0}',
@@ -157,8 +157,14 @@ export default {
           dark: '{color.palette.surface.0}',
           light: '{color.palette.surface.950}',
         },
-        focusRing: '{color.palette.content.700}',
-        focusShadow: 'rgba(68, 89, 94, {color.alpha.35})',
+        focusRing: {
+          dark: '{color.focus.ring-dark}',
+          light: '{color.focus.ring-light}',
+        },
+        focusShadow: {
+          dark: '{color.focus.shadow-dark}',
+          light: '{color.focus.shadow-light}',
+        },
       }),
       secondary: withSchemes({
         rest: {
@@ -216,9 +222,17 @@ export default {
         },
       }),
     },
+    // The shadow fills the gap between a control and its ring. With both bands, one of them
+    // contrasts at least 3:1 with any surface, including mid-tone banners and alerts.
     focus: withSchemes({
-      ring: '{color.palette.content.700}',
-      shadow: 'rgba(68, 89, 94, {color.alpha.35})',
+      ring: {
+        dark: '{color.palette.content.100}',
+        light: '{color.palette.content.900}',
+      },
+      shadow: {
+        dark: '{color.palette.surface.950}',
+        light: '{color.palette.surface.0}',
+      },
     }),
     feedback: {
       success: withSchemes({
@@ -278,18 +292,16 @@ export default {
     },
     box: {
       margin: withSchemes({
+        // One step lighter than the other layers, which text needs to reach 4.5:1.
         background: {
-          dark: '{color.palette.margin.500}',
-          light: '{color.palette.margin.500}',
+          dark: '{color.palette.margin.450}',
+          light: '{color.palette.margin.450}',
         },
         border: {
           dark: '{color.palette.margin.700}',
           light: '{color.palette.margin.700}',
         },
-        text: {
-          dark: '{color.palette.surface.0}',
-          light: '{color.palette.surface.950}',
-        },
+        text: '{color.palette.surface.950}',
       }),
       border: withSchemes({
         background: {

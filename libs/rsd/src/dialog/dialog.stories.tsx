@@ -18,6 +18,10 @@ const meta: Docs = {
       description: 'Shows the close control in the header.',
     },
     title: { control: 'text', description: 'Dialog heading.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name for a dialog without a title.',
+    },
     body: { control: 'text', description: 'Dialog body content.' },
     primaryActionLabel: { control: 'text', description: 'Label for the primary action button.' },
   },
@@ -52,7 +56,11 @@ const meta: Docs = {
       },
       title: {
         type: 'string',
-        description: 'Heading text.',
+        description: 'Heading text. Also names the dialog.',
+      },
+      'aria-label': {
+        type: 'string',
+        description: 'Accessible name without a visible title. Overrides `title` when both are set.',
       },
       primaryActionLabel: {
         type: 'string',

@@ -1,5 +1,6 @@
 import type { StoryObj, Meta } from '@storybook/react';
 import type { Docs } from '@box-model/storybook-utils';
+import { Link } from '../link';
 import { Markdown, type MarkdownProps } from './markdown';
 
 type StoryArgs = MarkdownProps & { content: string };
@@ -46,7 +47,9 @@ export const RichContent: Story = {
         <li>List item two</li>
         <li>List item three</li>
       </ul>
-      <p>A <a href="#">link</a> to somewhere.</p>
+      <p>
+        A <Link href="#">link</Link> to somewhere.
+      </p>
     </Markdown>
   ),
 };

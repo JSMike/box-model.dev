@@ -139,6 +139,11 @@ export const Primary: Story = {
 
 Run: `npx nx test rsd`
 
+`npx nx test-a11y rsd` opens every story in Chromium with each value of its select controls. It runs
+axe, requires a visible focus indicator on every Tab stop, and opens overlays from a button named
+"Open ..." to check their name, focus and Escape. A new variant or overlay is covered once it has a
+story.
+
 Tests use Vitest with React Testing Library:
 
 ```tsx

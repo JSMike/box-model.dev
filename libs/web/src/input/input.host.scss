@@ -41,7 +41,7 @@
   /** Input icon color. */
   --input-icon-color: #{tokens.$component-input-icon};
   /** Input focus shadow. */
-  --input-focus-shadow: #{tokens.$component-input-focus-shadow};
+  --input-focus-shadow: 0 0 0 2px var(--input-border-color-focus);
   /** Input disabled background. */
   --input-disabled-background: #{tokens.$component-input-disabled-background};
   /** Input disabled text. */

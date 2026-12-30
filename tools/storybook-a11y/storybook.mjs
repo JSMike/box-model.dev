@@ -1,0 +1,125 @@
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
+import { chromium } from '@playwright/test';
+
+const contentTypes = {
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+/** Serve a built Storybook and open it in Chromium. */
+export async function launchStorybook(library) {
+  const root = resolve('dist/storybook', library);
+  const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'));
+
+  const server = createServer(async (request, response) => {
+    try {
+      const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+      const file = resolve(join(root, decodeURIComponent(pathname)));
+      if (!file.startsWith(root + sep)) {
+        response.writeHead(403).end('Forbidden');
+        return;
+      }
+      const body = await readFile(file);
+      response.writeHead(200, {
+        'content-type':
+          contentTypes[extname(file)] ?? 'application/octet-stream',
+      });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end('Not found');
+    }
+  });
+  await new Promise((listening) => server.listen(0, '127.0.0.1', listening));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  const browser = await chromium.launch({
+    executablePath:
+      process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
+      (existsSync('/usr/bin/google-chrome')
+        ? '/usr/bin/google-chrome'
+        : undefined),
+  });
+
+  return {
+    stories: Object.values(index.entries).filter(
+      (entry) => entry.type === 'story'
+    ),
+
+    async newPage() {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(10_000);
+      return page;
+    },
+
+    /** Render a story on a fresh page load. Rejects when the story throws. */
+    async open(page, story, theme) {
+      // The accessibility add-on would otherwise start its own axe run on every render.
+      const globals = `theme:${theme};a11y.manual:!true`;
+      await page.goto(
+        `${origin}/iframe.html?id=${story.id}&viewMode=story&globals=${globals}`
+      );
+      await page.waitForFunction(
+        (themeClass) =>
+          /\bsb-show-(errordisplay|nopreview)\b/.test(
+            document.body.className
+          ) ||
+          (document.body.classList.contains('sb-show-main') &&
+            document.body.className.includes(themeClass)),
+        `theme-${theme}`
+      );
+      await settle(page);
+    },
+
+    /** Re-render the open story with other args. */
+    async setArgs(page, story, args) {
+      await page.evaluate(
+        ([storyId, updatedArgs]) =>
+          new Promise((rendered) => {
+            const channel = globalThis.__STORYBOOK_ADDONS_CHANNEL__;
+            channel.once('storyRendered', rendered);
+            channel.emit('updateStoryArgs', { storyId, updatedArgs });
+          }),
+        [story.id, args]
+      );
+      await settle(page);
+    },
+
+    async close() {
+      await browser.close();
+      server.closeAllConnections();
+      await new Promise((closed) => server.close(closed));
+    },
+  };
+}
+
+/** Custom elements render, and theme colors transition, after Storybook reports the story done. */
+async function settle(page) {
+  await page.evaluate(async () => {
+    if (!document.body.classList.contains('sb-show-main')) {
+      throw new Error(document.querySelector('#error-message')?.textContent);
+    }
+    await document.fonts.ready;
+    for (let frame = 0; frame < 3; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
+    const finish = (root) => {
+      for (const animation of root.getAnimations()) {
+        if (animation.effect.getComputedTiming().endTime !== Infinity) {
+          animation.finish();
+        }
+      }
+      for (const { shadowRoot } of root.querySelectorAll('*')) {
+        if (shadowRoot) finish(shadowRoot);
+      }
+    };
+    finish(document);
+  });
+}

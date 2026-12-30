@@ -1,3 +1,5 @@
+@use '../styles/theme' as theme;
+
 radio-group-box {
   label {
     display: inline-flex;
@@ -42,7 +44,6 @@ radio-group-box {
   }
 
   input[type='radio']:focus-visible {
-    outline: 2px solid var(--radio-group-indicator-color);
-    outline-offset: 4px;
+    @include theme.focus-ring;
   }
 }

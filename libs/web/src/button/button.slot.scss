@@ -41,26 +41,17 @@ button-box {
       outline: none;
     }
 
-    &:disabled:focus,
     &:disabled:focus-visible,
-    &[aria-disabled='true']:focus,
     &[aria-disabled='true']:focus-visible {
       outline: none;
       box-shadow: none;
     }
 
-    &:focus {
+    &:focus-visible {
       outline: var(--button-focus-ring-width, 3px) solid var(--button-focus-ring-color);
       outline-offset: var(--button-focus-ring-offset, 3px);
-      text-decoration: none;
-    }
-
-    &:focus-visible {
       box-shadow: var(--button-focus-ring-shadow);
-    }
-
-    &:focus:not(:focus-visible) {
-      box-shadow: none;
+      text-decoration: none;
     }
   }
 }

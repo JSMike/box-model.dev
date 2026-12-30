@@ -1,8 +1,8 @@
 import { css, html } from 'react-strict-dom';
-import { useEffect, useMemo, useRef } from 'react';
 import { Button } from '../button';
 import { CloseControl } from '../close-control';
-import { activateModal, getOpener } from './modal-lifecycle';
+import { insetFocusRing } from '../utils/focus-ring';
+import { useModal } from './use-modal';
 import {
   dialogTokens,
   shadowTokens,
@@ -13,6 +13,8 @@ import {
 export interface DialogProps {
   open: boolean;
   title?: string;
+  /** Accessible name for a dialog without a visible title. Overrides `title` when both are set. */
+  'aria-label'?: string;
   body?: React.ReactNode;
   footer?: React.ReactNode;
   noBackdropClose?: boolean;
@@ -103,6 +105,7 @@ const styles = css.create({
 export function Dialog({
   open,
   title,
+  'aria-label': label = title,
   body,
   footer,
   noBackdropClose,
@@ -112,15 +115,7 @@ export function Dialog({
   onClose,
   children,
 }: DialogProps) {
-  const panel = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  const opener = useMemo(() => (open ? getOpener() : null), [open]);
-  useEffect(() => {
-    if (open && panel.current) {
-      return activateModal(panel.current, () => close.current?.(), opener);
-    }
-  }, [open, opener]);
+  const panel = useModal(open, onClose);
   if (!open) {
     return null;
   }
@@ -138,7 +133,7 @@ export function Dialog({
         tabIndex={-1}
         role="dialog"
         aria-modal={true}
-        aria-label={title}
+        aria-label={label}
         style={styles.panel}
         onClick={(event) => event.stopPropagation()}
       >
@@ -157,9 +152,9 @@ export function Dialog({
 
         <html.div
           role="region"
-          aria-label={title ? `${title} content` : 'Dialog content'}
+          aria-label={label ? `${label} content` : 'Dialog content'}
           tabIndex={0}
-          style={styles.body}
+          style={[styles.body, insetFocusRing]}
         >
           {body ?? children}
         </html.div>

@@ -8,7 +8,7 @@ const meta: Docs = {
   argTypes: {
     value: { control: { type: 'number', min: 0, max: 100 }, description: 'Current value.' },
     max: { control: { type: 'number', min: 1, max: 100 }, description: 'Maximum value.' },
-    label: { control: 'text', description: 'Optional helper label.' },
+    label: { control: 'text', description: 'Visible label. Also names the progress bar.' },
   },
   args: {
     value: 60,
@@ -27,6 +27,10 @@ const meta: Docs = {
         type: 'number',
         description: 'Maximum value.',
         defaultValue: 100,
+      },
+      label: {
+        type: 'string',
+        description: 'Visible label. Also names the progress bar, which is otherwise called "Progress".',
       },
     },
   },

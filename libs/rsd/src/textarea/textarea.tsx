@@ -1,8 +1,11 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
 import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
 
-export interface TextareaProps {
+export interface TextareaProps extends Pick<
+  ComponentProps<typeof html.textarea>,
+  'id' | 'aria-label' | 'aria-describedby' | 'aria-invalid'
+> {
   value?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -65,10 +68,12 @@ export function Textarea({
   readOnly,
   fullwidth,
   onChange,
+  ...controlProps
 }: TextareaProps) {
   return (
     <html.div style={[styles.wrapper, fullwidth && styles.fullwidth]}>
       <html.textarea
+        {...controlProps}
         value={value}
         placeholder={placeholder}
         disabled={disabled}

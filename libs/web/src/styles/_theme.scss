@@ -423,6 +423,13 @@ $theme-values: (
   --#{$name}: #{token-var($token)};
 }
 
+/// Two bands: a ring and a contrasting gap inside it. One of them stands out on any surface.
+@mixin focus-ring($width: 2px, $offset: 2px) {
+  outline: $width solid #{token-var('box-model-focus-ring')};
+  outline-offset: $offset;
+  box-shadow: 0 0 0 $offset #{token-var('box-model-focus-shadow')};
+}
+
 $feedback-map: (
   info: (
     surface: 'box-model-feedback-info-surface',

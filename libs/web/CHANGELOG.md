@@ -8,7 +8,23 @@ within the current minor release.
 
 ## 0.0.2 - Unreleased
 
+### Added
+
+- `label` on `dialog-box` and `drawer-box` sets an accessible name when there is no visible heading.
+
+### Changed
+
+- One focus indicator for all controls: a ring in `--box-model-focus-ring` with a gap in
+  `--box-model-focus-shadow`. It stands out on dark surfaces and colored banners, where the old ring
+  and glow did not. `button-box` and `link-box` show it for keyboard focus only, not after a click.
+- The default `banner-box` has a slightly lighter background and dark text in both themes.
+
 ### Fixed
+
+- Name `dialog-box` and `drawer-box` after their heading. They opened without an accessible name
+  ([#4](https://github.com/JSMike/box-model.dev/issues/4)).
+- Raise the contrast of default banner text, danger text and the downward `stat-box` trend to WCAG
+  AA.
 
 - Let `terminal-box` use its natural host height by default so it retains its minimum surface
   height without overflowing stacked layouts. Consumers can continue to opt into a fixed or

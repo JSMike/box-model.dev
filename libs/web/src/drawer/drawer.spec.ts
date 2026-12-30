@@ -90,4 +90,19 @@ describe('drawer-box', () => {
 
     expect(element.open).to.be.true;
   });
+
+  it('is named by its heading or an explicit label', async () => {
+    const element = await fixture<Drawer>(html`
+      <drawer-box open>
+        <drawer-header-box slot="heading"><h2>Filters</h2></drawer-header-box>
+        <close-control-box slot="close-control" label="Close drawer"></close-control-box>
+      </drawer-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    expect(dialog?.getAttribute('aria-label')).to.equal('Filters');
+
+    element.label = 'Product filters';
+    await element.updateComplete;
+    expect(dialog?.getAttribute('aria-label')).to.equal('Product filters');
+  });
 });

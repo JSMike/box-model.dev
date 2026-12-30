@@ -68,6 +68,7 @@ type ComponentAttributeMap = {
     'min-width': import('../columns/columns.js').Columns['minWidth'];
   };
   'dialog-box': {
+    'label': import('../dialog/dialog.js').Dialog['label'];
     'no-backdrop-close': import('../dialog/dialog.js').Dialog['noBackdropClose'];
     'open': import('../dialog/dialog.js').Dialog['open'];
     'onclose'?: (event: CustomEvent<void>) => void;
@@ -76,6 +77,7 @@ type ComponentAttributeMap = {
     'orientation': import('../divider/divider.js').Divider['orientation'];
   };
   'drawer-box': {
+    'label': import('../drawer/drawer.js').Drawer['label'];
     'no-backdrop-close': import('../drawer/drawer.js').Drawer['noBackdropClose'];
     'open': import('../drawer/drawer.js').Drawer['open'];
     'placement': import('../drawer/drawer.js').Drawer['placement'];

@@ -23,6 +23,10 @@ const meta: Docs = {
       control: 'text',
       description: 'Dialog heading content',
     },
+    label: {
+      control: 'text',
+      description: 'Accessible name for a dialog without a heading',
+    },
     body: {
       control: 'text',
       description: 'Dialog body content',
@@ -36,6 +40,7 @@ const meta: Docs = {
     noBackdropClose: false,
     showCloseControl: true,
     heading: 'Invite team member',
+    label: '',
     body: 'Send an invite to collaborate on this workspace.',
     primaryAction: 'Send invite',
   },
@@ -56,6 +61,11 @@ const meta: Docs = {
           defaultValue: false,
           options: [true, false],
         },
+        label: {
+          type: 'string',
+          description:
+            'Accessible name for a dialog without a visible heading. Overrides the heading when both are set.',
+        },
       },
       events: {
         close: {
@@ -65,7 +75,7 @@ const meta: Docs = {
       },
       slots: {
         header: {
-          description: 'Heading content for the dialog.',
+          description: 'Heading content for the dialog. Its heading element names the dialog.',
         },
         '': {
           description: 'Main dialog body content.',
@@ -140,7 +150,7 @@ const meta: Docs = {
 export default meta;
 
 export const Canvas: Story = {
-  render: ({ noBackdropClose, showCloseControl, heading, body, primaryAction }) => {
+  render: ({ noBackdropClose, showCloseControl, heading, label, body, primaryAction }) => {
     const dialogRef = createRef<Dialog>();
     const openDialog = () => {
       if (dialogRef.value) {
@@ -152,7 +162,11 @@ export const Canvas: Story = {
       <button-box>
         <button type="button" @click=${openDialog}>Open dialog</button>
       </button-box>
-      <dialog-box ${ref(dialogRef)} ?no-backdrop-close=${noBackdropClose}>
+      <dialog-box
+        ${ref(dialogRef)}
+        ?no-backdrop-close=${noBackdropClose}
+        label=${label || nothing}
+      >
         ${heading
           ? html`<dialog-header-box slot="header"><h2>${heading}</h2></dialog-header-box>`
           : nothing}

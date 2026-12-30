@@ -9,7 +9,7 @@ export default {
     shadow: { $value: '{shadow.offset.sm}' },
     title: { $value: '{color.text.secondary}' },
     value: { $value: '{color.text.primary}' },
-    deltaPositive: { $value: '{color.feedback.success.text}' },
-    deltaNegative: { $value: '{color.feedback.danger.text}' },
+    deltaPositive: { $value: '{color.text.success}' },
+    deltaNegative: { $value: '{color.text.danger}' },
   },
 };

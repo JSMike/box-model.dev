@@ -19,7 +19,7 @@ export default {
     paddingBlock: { $value: '{space.scale.075}' },
     paddingInline: { $value: '{space.scale.150}' },
     minHeight: { $value: '{size.controlHeight.md}' },
-    focusShadow: { $value: '{shadow.glow.focus}' },
+    focusShadow: { $value: '0 0 0 2px {color.focus.ring}' },
     disabled: {
       background: { $value: '{color.interactive.disabled.background}' },
       text: { $value: '{color.interactive.disabled.text}' },

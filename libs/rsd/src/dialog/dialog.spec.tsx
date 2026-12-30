@@ -100,4 +100,9 @@ describe('Dialog', () => {
     escape();
     expect(document.activeElement).toBe(opener);
   });
+
+  it('takes an explicit name', () => {
+    render(<Dialog open aria-label="Image preview" />);
+    expect(dialog('Image preview')).not.toBeNull();
+  });
 });

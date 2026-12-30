@@ -38,7 +38,7 @@
   /** Textarea transition easing. */
   --textarea-transition-easing: #{tokens.$motion-interaction-press-easing};
   /** Textarea focus shadow. */
-  --textarea-focus-shadow: #{tokens.$shadow-glow-focus};
+  --textarea-focus-shadow: 0 0 0 2px var(--textarea-border-color-focus);
   /** Textarea placeholder color. */
   @include theme.custom-property('textarea-placeholder-color', 'box-model-text-tertiary');
 }

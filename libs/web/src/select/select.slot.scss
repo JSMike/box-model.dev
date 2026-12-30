@@ -42,7 +42,7 @@ select-box {
   select:focus {
     border-color: var(--select-border-color-focus);
     outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--select-border-color-focus) 25%, transparent);
+    box-shadow: 0 0 0 2px var(--select-border-color-focus);
   }
 
   select:disabled {

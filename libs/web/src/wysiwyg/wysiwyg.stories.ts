@@ -77,7 +77,7 @@ const meta: Docs = {
       },
       '--wysiwyg-focus-shadow': {
         description: 'Shadow applied when the editor is focused.',
-        defaultValue: 'var(--shadow-glow-focus)',
+        defaultValue: '0 0 0 2px var(--wysiwyg-border-color-focus)',
       },
       '--wysiwyg-placeholder-color': {
         description: 'Color of placeholder text.',

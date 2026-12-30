@@ -100,7 +100,7 @@ const meta: Docs = {
       },
       '--textarea-focus-shadow': {
         description: 'Shadow applied when the textarea is focused.',
-        defaultValue: 'var(--shadow-glow-focus)',
+        defaultValue: '0 0 0 2px var(--textarea-border-color-focus)',
       },
       '--textarea-placeholder-color': {
         description: 'Color of placeholder text.',

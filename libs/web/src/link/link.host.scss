@@ -29,7 +29,8 @@
   /** Link focus ring offset. */
   --link-focus-ring-offset: #{tokens.$component-button-focus-offset};
   /** Link focus ring shadow. */
-  --link-focus-ring-shadow: #{tokens.$shadow-glow-focus};
+  --link-focus-ring-shadow: 0 0 0 var(--link-focus-ring-offset)
+    #{theme.value('box-model-focus-shadow')};
   /** Link disabled color. */
   @include theme.custom-property('link-disabled-color', 'box-model-disabled-text');
   /** Link color. */

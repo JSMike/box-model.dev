@@ -49,20 +49,11 @@ link-box {
     color: var(--link-visited-color);
   }
 
-  a:focus,
-  button:focus {
-    outline: var(--link-focus-ring-width) solid var(--link-focus-ring-color);
-    outline-offset: var(--link-focus-ring-offset);
-  }
-
   a:focus-visible,
   button:focus-visible {
+    outline: var(--link-focus-ring-width) solid var(--link-focus-ring-color);
+    outline-offset: var(--link-focus-ring-offset);
     box-shadow: var(--link-focus-ring-shadow);
-  }
-
-  a:focus:not(:focus-visible),
-  button:focus:not(:focus-visible) {
-    box-shadow: none;
   }
 
   a:disabled,

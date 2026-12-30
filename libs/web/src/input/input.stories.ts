@@ -126,7 +126,7 @@ const meta: Docs = {
       },
       '--input-focus-shadow': {
         description: 'Shadow applied when the control is focused.',
-        defaultValue: 'var(--component-input-focus-shadow)',
+        defaultValue: '0 0 0 2px var(--input-border-color-focus)',
       },
       '--input-disabled-background': {
         description: 'Background color when disabled.',

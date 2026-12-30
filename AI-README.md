@@ -83,6 +83,9 @@ npx nx run-many -t build
 npx nx test <project>
 npx nx run-many -t test
 
+# Accessibility: axe, focus and overlays in every story state (web, rsd)
+npx nx test-a11y <project>
+
 # Lint
 npx nx lint <project>
 npx nx run-many -t lint

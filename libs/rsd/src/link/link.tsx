@@ -1,4 +1,5 @@
 import { css, html } from 'react-strict-dom';
+import { focusRing } from '../utils/focus-ring';
 import { isNative, openURL } from '../utils/linking';
 import {
   colorTokens,
@@ -104,7 +105,7 @@ export function Link({
   target,
   rel,
 }: LinkProps) {
-  const sharedStyle = [styles.base, variantStyles[variant], sizeStyles[size]];
+  const sharedStyle = [styles.base, focusRing, variantStyles[variant], sizeStyles[size]];
   const handlePress = () => {
     onClick?.();
     if (href) {

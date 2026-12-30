@@ -6,6 +6,7 @@ import {
   spaceTokens,
   typographyTokens,
 } from '../tokens.stylex';
+import { focusRing } from '../utils/focus-ring';
 
 export interface RadioOption {
   label: string;
@@ -66,7 +67,7 @@ export function RadioGroup({ legend, name = 'radio-group', options, value, onCha
             value={option.value}
             checked={value === option.value}
             onChange={() => onChange?.(option.value)}
-            style={styles.control}
+            style={[styles.control, focusRing]}
           />
           <html.span style={styles.label}>{option.label}</html.span>
         </html.label>

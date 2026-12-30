@@ -120,8 +120,8 @@ const meta: Docs = {
         defaultValue: 'var(--component-button-focus-offset)',
       },
       '--button-focus-ring-shadow': {
-        description: 'Shadow applied when the button is focus-visible.',
-        defaultValue: 'var(--component-button-focus-ring-shadow)',
+        description: 'Fills the gap inside the ring when the button is focus-visible.',
+        defaultValue: '0 0 0 var(--button-focus-ring-offset) var(--box-model-focus-shadow)',
       },
       '--button-transition-duration': {
         description: 'Duration for color transitions.',

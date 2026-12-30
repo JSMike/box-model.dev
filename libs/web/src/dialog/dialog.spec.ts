@@ -85,4 +85,49 @@ describe('dialog-box', () => {
 
     expect(element.open).to.be.true;
   });
+
+  it('is named by its heading, not by the close control', async () => {
+    const element = await fixture<Dialog>(html`
+      <dialog-box open>
+        <dialog-header-box slot="header">
+          <h2>Invite <em>team</em> member</h2>
+          <p>Optional note</p>
+        </dialog-header-box>
+        <close-control-box slot="close-control" label="Close dialog"></close-control-box>
+      </dialog-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    expect(dialog?.getAttribute('aria-label')).to.equal('Invite team member');
+
+    const heading = element.querySelector('h2') as HTMLElement;
+    expect(dialog?.ariaLabelledByElements).to.deep.equal([heading]);
+
+    // Reopening picks up a heading that changed inside the slotted element.
+    element.open = false;
+    await element.updateComplete;
+    heading.textContent = 'Edit member';
+    element.open = true;
+    await element.updateComplete;
+    expect(dialog?.getAttribute('aria-label')).to.equal('Edit member');
+  });
+
+  it('takes an explicit name', async () => {
+    const element = await fixture<Dialog>(html`
+      <dialog-box open label="Image preview"><p>Content</p></dialog-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    expect(dialog?.getAttribute('aria-label')).to.equal('Image preview');
+
+    element.label = '';
+    await element.updateComplete;
+    expect(dialog?.hasAttribute('aria-label')).to.be.false;
+  });
+
+  it('falls back to header content that has no heading', async () => {
+    const element = await fixture<Dialog>(html`
+      <dialog-box open><span slot="header">Settings</span></dialog-box>
+    `);
+    const dialog = element.shadowRoot?.querySelector('dialog');
+    expect(dialog?.getAttribute('aria-label')).to.equal('Settings');
+  });
 });

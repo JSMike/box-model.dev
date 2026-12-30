@@ -118,8 +118,8 @@ const meta: Docs = {
         defaultValue: 'var(--component-button-focus-offset)',
       },
       '--link-focus-ring-shadow': {
-        description: 'Shadow applied when the link is focus-visible.',
-        defaultValue: 'var(--shadow-glow-focus)',
+        description: 'Fills the gap inside the ring when the link is focus-visible.',
+        defaultValue: '0 0 0 var(--link-focus-ring-offset) var(--box-model-focus-shadow)',
       },
       '--link-disabled-color': {
         description: 'Color for disabled/aria-disabled links.',
