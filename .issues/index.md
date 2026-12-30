@@ -47,6 +47,9 @@ Generated: 2026-12-29
 | [BOX-40](./BOX-40/issue.md) | Add platform-specific CloseControl SVG support     | low/medium | medium   | -          |
 | [BOX-69](./BOX-69/issue.md) | Align RSD composition APIs with Web slot semantics | high       | high     | -          |
 | [BOX-70](./BOX-70/issue.md) | Add a cross-platform RSD runtime theme provider    | high       | high     | -          |
+| [BOX-74](./BOX-74/issue.md) | Close RSD accessibility and test gaps              | medium     | high     | -          |
+| [BOX-75](./BOX-75/issue.md) | Close native gaps in RSD components                | high       | medium   | -          |
+| [BOX-76](./BOX-76/issue.md) | Finish package and test command cleanup            | medium     | medium   | -          |
 
 ### Review
 

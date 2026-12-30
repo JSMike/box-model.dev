@@ -35,7 +35,7 @@ on improving the core design system.
   was run on a device.
 - All 38 RSD stories render without errors. Dialog traps focus, closes on Escape and restores focus.
 - Toy Box `738dcb1` against this source: boundaries, typecheck and builds pass. Its remaining test
-  failures also occur with its original library revision: a room privacy test, a flaky signaling
+  failures also occur with its original library revision: an intermittent room privacy test, a flaky signaling
   test, and slow Putt Party tests that pass with a longer time limit.
 
 ## Findings For Follow-up
