@@ -1,8 +1,8 @@
 import { css, html } from 'react-strict-dom';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Button } from '../button';
 import { CloseControl } from '../close-control';
-import { activateModal } from './modal-lifecycle';
+import { activateModal, getOpener } from './modal-lifecycle';
 import {
   dialogTokens,
   shadowTokens,
@@ -115,11 +115,12 @@ export function Dialog({
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const opener = useMemo(() => (open ? getOpener() : null), [open]);
   useEffect(() => {
     if (open && panel.current) {
-      return activateModal(panel.current, () => close.current?.());
+      return activateModal(panel.current, () => close.current?.(), opener);
     }
-  }, [open]);
+  }, [open, opener]);
   if (!open) {
     return null;
   }

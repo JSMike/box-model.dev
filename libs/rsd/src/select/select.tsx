@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ChangeEvent, ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
 import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
@@ -7,10 +8,11 @@ export interface SelectOption {
   value: string;
 }
 
-export interface SelectProps extends Pick<
-  ComponentProps<typeof html.select>,
-  'id' | 'aria-label' | 'aria-describedby'
-> {
+export interface SelectProps
+  extends Pick<
+    ComponentProps<typeof html.select>,
+    'id' | 'aria-label' | 'aria-describedby'
+  > {
   options: ReadonlyArray<SelectOption>;
   value?: string;
   placeholder?: string;
@@ -73,10 +75,16 @@ export function Select({
   onChange,
   ...controlProps
 }: SelectProps) {
+  const control = useRef<HTMLSelectElement>(null);
+  // RSD's select has no `disabled` prop. Without it, a label click still focuses the control.
+  useEffect(() => {
+    if (control.current) control.current.disabled = !!disabled;
+  }, [disabled]);
   return (
     <html.div style={[styles.wrapper, fullwidth && styles.fullwidth]}>
       <html.select
         {...controlProps}
+        ref={control}
         value={value}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
