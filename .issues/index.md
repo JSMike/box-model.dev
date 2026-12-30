@@ -1,6 +1,6 @@
 # Issue Index
 
-Generated: 2026-08-01
+Generated: 2026-09-04
 
 ## By Status
 
@@ -38,18 +38,21 @@ Generated: 2026-08-01
 
 ### Backlog
 
-| ID                          | Title                                          | Complexity | Priority | Blocked By |
-| --------------------------- | ---------------------------------------------- | ---------- | -------- | ---------- |
-| [BOX-18](./BOX-18/issue.md) | AI Workflow Orchestration Enhancements         | high       | high     | BOX-16     |
-| [BOX-43](./BOX-43/issue.md) | Add GitHub workflows for build/deploy/publish  | low/medium | medium   | -          |
-| [BOX-44](./BOX-44/issue.md) | Update web library to bundle CDN targets       | low/medium | medium   | -          |
-| [BOX-17](./BOX-17/issue.md) | External issue sync via MCP                    | high       | medium   | BOX-16     |
-| [BOX-40](./BOX-40/issue.md) | Add platform-specific CloseControl SVG support | low/medium | medium   | -          |
+| ID                          | Title                                              | Complexity | Priority | Blocked By |
+| --------------------------- | -------------------------------------------------- | ---------- | -------- | ---------- |
+| [BOX-18](./BOX-18/issue.md) | AI Workflow Orchestration Enhancements             | high       | high     | BOX-16     |
+| [BOX-43](./BOX-43/issue.md) | Add GitHub workflows for build/deploy/publish      | low/medium | medium   | -          |
+| [BOX-44](./BOX-44/issue.md) | Update web library to bundle CDN targets           | low/medium | medium   | -          |
+| [BOX-17](./BOX-17/issue.md) | External issue sync via MCP                        | high       | medium   | BOX-16     |
+| [BOX-40](./BOX-40/issue.md) | Add platform-specific CloseControl SVG support     | low/medium | medium   | -          |
+| [BOX-69](./BOX-69/issue.md) | Align RSD composition APIs with Web slot semantics | high       | high     | -          |
+| [BOX-70](./BOX-70/issue.md) | Add a cross-platform RSD runtime theme provider    | high       | high     | -          |
 
 ### Review
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-22](./BOX-22/issue.md) | Native RSD package exports (reopened; session 20)      | medium      | -   |
 | [BOX-64](./BOX-64/issue.md) | Ship an agent skill with @box-model/web                | medium      | -   |
 | [BOX-62](./BOX-62/issue.md) | Establish crisp offset shadows as a surface primitive  | medium      | -   |
 | [BOX-63](./BOX-63/issue.md) | Refresh Vite showcase with Box Model surfaces          | medium      | -   |
@@ -85,5 +88,4 @@ Generated: 2026-08-01
 | [BOX-25](./BOX-25/issue.md) | Clarify Codex workflow quickstart                                   | 2026-01-24 |
 | [BOX-24](./BOX-24/issue.md) | Make AI workflow docs tool-agnostic                                 | 2026-01-24 |
 | [BOX-23](./BOX-23/issue.md) | Add Codex slash command docs                                        | 2026-01-24 |
-| [BOX-22](./BOX-22/issue.md) | Scaffold @box-model/rsd library                                     | 2026-01-24 |
 | [BOX-20](./BOX-20/issue.md) | Rename @box-model/ui to @box-model/web                              | 2026-01-24 |

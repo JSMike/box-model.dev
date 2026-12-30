@@ -17,7 +17,7 @@ integration.
 ## Current Status
 
 Submitted for **review**. Native rendering is verified at the real RSD/native-runtime boundary with
-RN host/platform doubles in the consuming app, not on physical devices. Original user-owned BOX-57/66/67 and
+RN host/platform doubles in the consuming app, not on physical devices. Original user-owned BOX-57/66/67 (now BOX-57/69/70) and
 token changes were preserved; the artifact reflects the current upstream working tree.
 
 ## Plan Coverage / Files Changed
