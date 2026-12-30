@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import {
   mkdir,
   mkdtemp,
@@ -10,15 +11,17 @@ import {
 } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import ts from 'typescript';
 import { build } from 'vite';
 
 const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const packageRoot = path.join(workspaceRoot, 'dist/libs/rsd');
-const packageJson = JSON.parse(
-  await readFile(path.join(packageRoot, 'package.json'), 'utf8')
-);
+const packageJson: {
+  exports: Record<string, Record<string, string>>;
+  sideEffects: string[];
+} = JSON.parse(await readFile(path.join(packageRoot, 'package.json'), 'utf8'));
 
 assert.deepEqual(packageJson.exports['./styles'], {
   types: './styles/index.d.ts',
@@ -60,17 +63,23 @@ assert.ok(
   'The packaged stylesheet is unexpectedly empty.'
 );
 
-// Render with production React, which rejects components built with development JSX.
-process.env.NODE_ENV = 'production';
-const { createElement } = await import('react');
-const { renderToStaticMarkup } = await import('react-dom/server');
-const rsd = await import(path.join(packageRoot, 'index.js'));
-const markup = renderToStaticMarkup(
-  createElement(rsd.Dialog, {
-    open: true,
-    title: 'Packed dialog',
-    primaryActionLabel: 'Packed action',
-  })
+// Render in plain Node, because tsx also resolves imports that Node rejects. Production React rejects
+// components built with development JSX.
+const { stdout: markup } = await promisify(execFile)(
+  process.execPath,
+  [
+    '--input-type=module',
+    '--eval',
+    `import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Dialog } from '${pathToFileURL(path.join(packageRoot, 'index.js'))}';
+console.log(renderToStaticMarkup(createElement(Dialog, {
+  open: true,
+  title: 'Packed dialog',
+  primaryActionLabel: 'Packed action',
+})));`,
+  ],
+  { cwd: workspaceRoot, env: { ...process.env, NODE_ENV: 'production' } }
 );
 assert.match(markup, /Packed dialog.*Packed action/s);
 
@@ -105,7 +114,7 @@ void [Button === ButtonEntry, Dialog, props];
   for (const [module, moduleResolution] of [
     [ts.ModuleKind.ESNext, ts.ModuleResolutionKind.Bundler],
     [ts.ModuleKind.NodeNext, ts.ModuleResolutionKind.NodeNext],
-  ]) {
+  ] as const) {
     const typeCheck = ts.createProgram(
       [
         consumerEntry,

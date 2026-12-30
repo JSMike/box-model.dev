@@ -22,7 +22,17 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build-lib"],
       "options": {
-        "command": "node libs/rsd/scripts/verify-package.mjs"
+        "command": "tsx libs/rsd/scripts/verify-package.ts"
+      }
+    },
+    "typecheck": {
+      "dependsOn": ["typecheck-scripts"]
+    },
+    "typecheck-scripts": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.scripts.json",
+        "cwd": "{projectRoot}"
       }
     },
     "storybook": {
