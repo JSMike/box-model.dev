@@ -13,7 +13,6 @@ export * from './terminal';
 export * from './stat';
 export * from './status-icon';
 export * from './divider';
-export * from './dice-face';
 export * from './markdown';
 export * from './close-control';
 export * from './alert';

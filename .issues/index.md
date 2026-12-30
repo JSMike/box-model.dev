@@ -74,7 +74,7 @@ Generated: 2026-12-29
 
 | ID                          | Title                                                               | Completed  |
 | --------------------------- | ------------------------------------------------------------------- | ---------- |
-| [BOX-66](./BOX-66/issue.md) | SVG DiceFace for Toy Box | 2026-10-16 |
+| [BOX-66](./BOX-66/issue.md) | SVG DiceFace for Toy Box (moved to Toy Box)                         | 2026-10-16 |
 | [BOX-71](./BOX-71/issue.md) | Support local RSD consumption in Toy Box                             | 2026-10-15 |
 | [BOX-65](./BOX-65/issue.md) | Migrate workspace to Nx 23 and refresh RSD dependencies             | 2026-08-01 |
 | [BOX-52](./BOX-52/issue.md) | Write AI-Workflow methodology blog post from LM-44 and starter repo | 2026-02-06 |

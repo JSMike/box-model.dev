@@ -25,6 +25,7 @@ base for further design system work.
 - [x] Toy Box's library changes, the `terminal-box` fix and the pending local work are combined
 - [x] Colliding issue numbers are resolved with a note of the old number
 - [x] Library, app and Toy Box builds pass, with failures compared against a baseline
+- [x] Application-specific `DiceFace` stays out of the library (moved to Toy Box)
 - [ ] The branch is accepted and landed
 
 ## Issue numbers

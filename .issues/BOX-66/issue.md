@@ -2,6 +2,8 @@
 
 Status: done
 
+> Moved to Toy Box on 2026-12-29. Dice are specific to that application, so `DiceFace` is no longer part of the design system. See [session 3](./summary-3.md).
+
 Accepted with the Toy Box dice update on 2026-10-16: “this is good, commit this”.
 
 Toy Box requests SVG pip artwork instead of numeric die faces in its dice games. Its repository instructions place reusable UI in the local Box Model RSD library.
