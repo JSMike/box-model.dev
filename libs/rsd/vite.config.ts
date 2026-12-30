@@ -104,6 +104,25 @@ export default defineConfig(() => ({
     ],
   },
   plugins: [
+    {
+      name: 'rsd-native-sources',
+      apply: 'build',
+      closeBundle() {
+        // Native keeps html/css calls intact. Metro compiles TypeScript/JSX and
+        // react-strict-dom resolves its native runtime and runtime styling.
+        fs.cpSync(
+          srcDir,
+          path.resolve(import.meta.dirname, '../../dist/libs/rsd/native'),
+          {
+            recursive: true,
+            filter: (source) =>
+              fs.statSync(source).isDirectory() ||
+              (/\.tsx?$/.test(source) &&
+                !/\.(spec|test|stories|web)\./.test(source)),
+          }
+        );
+      },
+    },
     react(),
     babel({
       parserOpts: babelConfig.parserOpts,
@@ -163,11 +182,13 @@ export default defineConfig(() => ({
               (acc: any, entry: string) => {
                 const exportEntry = {
                   types: `./${entry}/index.d.ts`,
+                  'react-native': `./native/${entry}/index.ts`,
                   default: `./${entry}.js`,
                 };
                 if (entry === 'index') {
                   acc['.'] = {
                     types: './index.d.ts',
+                    'react-native': './native/index.ts',
                     default: './index.js',
                   };
                   return acc;

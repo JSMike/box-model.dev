@@ -31,6 +31,29 @@ assert.deepEqual(packageJson.exports['./styles.css'], {
 assert.equal(packageJson.exports['./styles.js'], undefined);
 assert.deepEqual(packageJson.sideEffects, ['./styles.css']);
 
+for (const [entry, targets] of Object.entries(packageJson.exports)) {
+  if (entry.includes('styles') || entry === './package.json') continue;
+  assert.ok(
+    targets['react-native']?.startsWith('./native/'),
+    `Missing native export: ${entry}`
+  );
+  await readFile(path.join(packageRoot, targets['react-native']), 'utf8');
+}
+for (const component of ['card', 'button', 'input']) {
+  const source = await readFile(
+    path.join(packageRoot, `native/${component}/${component}.tsx`),
+    'utf8'
+  );
+  assert.ok(
+    source.includes('html.'),
+    `${component} lost its native RSD boundary`
+  );
+  assert.ok(
+    !source.includes('react-strict-dom/runtime'),
+    `${component} contains the web transform`
+  );
+}
+
 const stylesheet = await readFile(path.join(packageRoot, 'styles.css'), 'utf8');
 assert.ok(
   stylesheet.length > 1_000,

@@ -1,17 +1,27 @@
 # Plan: BOX-22 - Scaffold @box-model/rsd library for React Strict DOM
 
+## Native package remediation (2026-09-04)
+
+A consuming app's review revealed that the published web transform erased the native
+RSD boundary. Add native source exports for every public component and the root, retain the compiled
+web/CSS exports, and verify resolution plus an isolated consuming native render. Package as 0.0.2.
+This is a packaging repair, not a new component or theme API. Device runtime evidence remains a
+consumer release gate. Record verification in session 20.
+
 <!-- Plan Metadata -->
-| Field        | Value                              |
-|--------------|-------------------------------------|
-| Created      | 2026-01-24                          |
-| Author       | Agent                               |
-| Approach     | Proposed                            |
+
+| Field    | Value      |
+| -------- | ---------- |
+| Created  | 2026-01-24 |
+| Author   | Agent      |
+| Approach | Proposed   |
 
 ## Approach
 
 Create a comprehensive React Strict DOM library that mirrors `@box-model/web` in structure and build strategy. This is a standard React library using Vite for bundling, with React Storybook for component documentation.
 
 All components from `@box-model/web` will be recreated using react-strict-dom patterns:
+
 - Use `html.*` elements instead of native HTML (`html.div`, `html.span`, `html.button`, etc.)
 - Use `css.create()` for styles instead of SCSS
 - Support platform-specific overrides via `.web.ts` and `.native.ts` file extensions
@@ -105,45 +115,45 @@ export function Button({ children, onClick, disabled }: ButtonProps) {
 
 ### Root Configuration
 
-| File | Purpose |
-|------|---------|
-| `libs/rsd/package.json` | Package metadata, react-strict-dom peer dependency |
-| `libs/rsd/project.json` | NX project config (build, test, storybook targets) |
-| `libs/rsd/vite.config.ts` | Vite build with react-strict-dom babel preset |
-| `libs/rsd/tsconfig.json` | TypeScript config extending base |
-| `libs/rsd/tsconfig.lib.json` | Library build config |
-| `libs/rsd/tsconfig.spec.json` | Test config |
-| `libs/rsd/tsconfig.storybook.json` | Storybook config |
-| `libs/rsd/.eslintrc.json` | ESLint config |
-| `libs/rsd/vitest.setup.ts` | Test setup |
-| `libs/rsd/README.md` | Documentation |
+| File                               | Purpose                                            |
+| ---------------------------------- | -------------------------------------------------- |
+| `libs/rsd/package.json`            | Package metadata, react-strict-dom peer dependency |
+| `libs/rsd/project.json`            | NX project config (build, test, storybook targets) |
+| `libs/rsd/vite.config.ts`          | Vite build with react-strict-dom babel preset      |
+| `libs/rsd/tsconfig.json`           | TypeScript config extending base                   |
+| `libs/rsd/tsconfig.lib.json`       | Library build config                               |
+| `libs/rsd/tsconfig.spec.json`      | Test config                                        |
+| `libs/rsd/tsconfig.storybook.json` | Storybook config                                   |
+| `libs/rsd/.eslintrc.json`          | ESLint config                                      |
+| `libs/rsd/vitest.setup.ts`         | Test setup                                         |
+| `libs/rsd/README.md`               | Documentation                                      |
 
 ### Storybook Configuration
 
-| File | Purpose |
-|------|---------|
-| `libs/rsd/.storybook/main.ts` | @storybook/react-vite setup |
-| `libs/rsd/.storybook/preview.ts` | Global decorators, theme provider |
+| File                                    | Purpose                           |
+| --------------------------------------- | --------------------------------- |
+| `libs/rsd/.storybook/main.ts`           | @storybook/react-vite setup       |
+| `libs/rsd/.storybook/preview.ts`        | Global decorators, theme provider |
 | `libs/rsd/.storybook/vite.storybook.ts` | Vite config with RSD babel preset |
 
 ### Initial Components (Placeholders)
 
 Start with a few representative components to establish patterns:
 
-| Component | Purpose |
-|-----------|---------|
-| `src/button/` | Interactive element, demonstrates events |
-| `src/card/` | Container component, demonstrates slots/children |
-| `src/badge/` | Simple presentational component |
-| `src/styles/tokens.ts` | Design token definitions via `css.defineVars()` |
-| `src/styles/theme.ts` | Theme overrides via `css.createTheme()` |
+| Component              | Purpose                                          |
+| ---------------------- | ------------------------------------------------ |
+| `src/button/`          | Interactive element, demonstrates events         |
+| `src/card/`            | Container component, demonstrates slots/children |
+| `src/badge/`           | Simple presentational component                  |
+| `src/styles/tokens.ts` | Design token definitions via `css.defineVars()`  |
+| `src/styles/theme.ts`  | Theme overrides via `css.createTheme()`          |
 
 ## Files to Modify
 
-| File | Changes |
-|------|---------|
+| File                 | Changes                                      |
+| -------------------- | -------------------------------------------- |
 | `tsconfig.base.json` | Add `"@box-model/rsd/*": ["libs/rsd/src/*"]` |
-| `.issues/index.md` | Update BOX-22 status |
+| `.issues/index.md`   | Update BOX-22 status                         |
 
 ## Implementation Steps
 
@@ -218,13 +228,16 @@ export default defineConfig({
     react({
       babel: {
         presets: [
-          ['react-strict-dom/babel-preset', {
-            dev: process.env.NODE_ENV !== 'production',
-            rootDir: process.cwd(),
-          }]
-        ]
-      }
-    })
+          [
+            'react-strict-dom/babel-preset',
+            {
+              dev: process.env.NODE_ENV !== 'production',
+              rootDir: process.cwd(),
+            },
+          ],
+        ],
+      },
+    }),
   ],
   // ... rest of config mirroring libs/web/vite.config.ts
 });
@@ -245,18 +258,18 @@ Vite resolve config should prioritize platform extensions:
 
 ```typescript
 resolve: {
-  extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.js']
+  extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.js'];
 }
 ```
 
 ## Risks & Considerations
 
-| Risk | Mitigation |
-|------|------------|
-| react-strict-dom version instability | Pin to specific version, document upgrade path |
-| Babel preset complexity | Start with web-only, add native support later |
-| Storybook RSD compatibility | Use standard @storybook/react-vite, test early |
-| Token sync with @box-model/tokens | Import from tokens package or duplicate for now |
+| Risk                                 | Mitigation                                      |
+| ------------------------------------ | ----------------------------------------------- |
+| react-strict-dom version instability | Pin to specific version, document upgrade path  |
+| Babel preset complexity              | Start with web-only, add native support later   |
+| Storybook RSD compatibility          | Use standard @storybook/react-vite, test early  |
+| Token sync with @box-model/tokens    | Import from tokens package or duplicate for now |
 
 ## Success Criteria
 
