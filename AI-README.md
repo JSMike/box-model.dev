@@ -12,10 +12,9 @@ Nx monorepo containing multiple UI component libraries and applications supporti
 
 **You MUST read `AI-WORKFLOW.md` before starting any work.** This defines the mandatory issue tracking workflow:
 
-- Every task must be tracked in `.issues/`
+- Track substantive work in private notes under `~/.issues/box-model.dev/`, never in the repository
 - Check for existing issues before creating new ones
-- Record session summaries after any work
-- Use `/issue` commands if available, or update files manually
+- Keep `issue.md` current and add a line to `history.md` after each substantive request
 
 This workflow is required at all times, regardless of what app or library you're working on.
 

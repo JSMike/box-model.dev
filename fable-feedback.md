@@ -4,9 +4,9 @@ The original review of `libs/web/generators/` led to the BOX-54 and BOX-55 imple
 Its Angular-integration blockers, architectural decisions, and pre-ship checklist are complete and
 have been removed from this file. The implementation record remains in:
 
-- [BOX-54](.issues/BOX-54/issue.md) and its
-  [implementation summary](.issues/BOX-54/summary-1.md)
-- [BOX-55](.issues/BOX-55/issue.md) and its session summaries
+- [BOX-54](https://github.com/JSMike/box-model.dev/blob/46a6aaf2a82c26cf02362b0090c41c1dacae173c/.issues/BOX-54/issue.md) and its
+  [implementation summary](https://github.com/JSMike/box-model.dev/blob/46a6aaf2a82c26cf02362b0090c41c1dacae173c/.issues/BOX-54/summary-1.md)
+- [BOX-55](https://github.com/JSMike/box-model.dev/blob/46a6aaf2a82c26cf02362b0090c41c1dacae173c/.issues/BOX-55/issue.md) and its session summaries
 
 The items below are the remaining non-blocking opportunities.
 

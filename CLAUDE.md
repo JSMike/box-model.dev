@@ -10,7 +10,5 @@ Guidance for Claude Code in this repository.
 
 ## Claude Code Specific
 
-- Use `/workflow` for workflow guidance.
-- Use `/issue` commands for issue management; command docs live in `.claude/commands/`.
-- Keep the `.issues/` audit trail up to date (session summaries after any work, final summary when done).
+- Keep issue notes in `~/.issues/box-model.dev/`, outside Git, with the `project-issues` skill.
 - Do not stage/unstage files unless explicitly asked.
