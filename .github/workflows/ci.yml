@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NX_DAEMON: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Lint, types, tests and packages
+        run: >-
+          npx nx run-many -t lint typecheck typecheck-scripts test build-lib
+          verify-package validate-skill validate-skill-package
+      - name: Accessibility of every story
+        run: npx nx run-many -t test-a11y
+      - name: Example apps and Storybooks
+        # `box-model-rsd-expo:build` is Expo's cloud build. `export` bundles the app here.
+        run: |
+          npm run build
+          npx nx export box-model-rsd-expo
+      - name: Next.js example in a browser
+        run: npx nx e2e box-model-rsd-nextjs-e2e -- --project=chromium
