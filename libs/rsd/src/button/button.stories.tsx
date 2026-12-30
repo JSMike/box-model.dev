@@ -68,5 +68,6 @@ export const Canvas: Story = {
 };
 
 export const Navigation: Story = {
-  args: { variant: 'navigation', children: 'Room menu' },
+  args: { variant: 'navigation', label: 'Room menu' },
+  render: ({ label, ...args }) => <Button {...args}>{label}</Button>,
 };

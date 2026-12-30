@@ -13,6 +13,8 @@ within the current minor release.
 - Let `terminal-box` use its natural host height by default so it retains its minimum surface
   height without overflowing stacked layouts. Consumers can continue to opt into a fixed or
   percentage height through their own styles.
+- Raise the contrast of the warning and danger colors so text on alerts, banners, tags, toasts and
+  status icons meets WCAG AA.
 
 ## 0.0.1 - 2026-07-26
 

@@ -135,11 +135,6 @@ void [Button === ButtonEntry, Dialog, props];
   await build({
     root: consumerRoot,
     logLevel: 'silent',
-    resolve: {
-      alias: {
-        'react-native': 'react-native-web',
-      },
-    },
     build: {
       outDir: 'build',
     },

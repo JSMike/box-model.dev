@@ -59,16 +59,15 @@ function createStack(doc: Document) {
       const first = elements[0];
       const last = elements.at(-1);
       const active = doc.activeElement;
+      // Clicking the backdrop can leave focus on the page body.
+      const outside = active === panel || !panel.contains(active);
       if (!first || !last) {
         event.preventDefault();
         panel.focus();
-      } else if (
-        event.shiftKey &&
-        (active === panel || sameTabStop(active, first))
-      ) {
+      } else if (event.shiftKey && (outside || sameTabStop(active, first))) {
         event.preventDefault();
         focusTabStop(last, elements);
-      } else if (!event.shiftKey && sameTabStop(active, last)) {
+      } else if (!event.shiftKey && (outside || sameTabStop(active, last))) {
         event.preventDefault();
         focusTabStop(first, elements);
       }
@@ -135,14 +134,19 @@ function lockScroll(style: CSSStyleDeclaration) {
   };
 }
 
+/** Tab reaches these, although browsers can report a `tabIndex` of -1 for them. */
+const misreported =
+  '[contenteditable]:not([contenteditable="false"]), audio[controls], video[controls]';
+
 function focusable(panel: HTMLElement) {
   return Array.from(
     panel.querySelectorAll<HTMLElement>(
-      'button, a[href], input, select, textarea, [tabindex]'
+      `button, a[href], input, select, textarea, summary, iframe, [tabindex], ${misreported}`
     )
   ).filter(
     (element) =>
-      element.tabIndex >= 0 &&
+      (element.tabIndex >= 0 ||
+        (element.matches(misreported) && !element.hasAttribute('tabindex'))) &&
       !element.matches(':disabled') &&
       !element.closest('[inert]') &&
       element.getClientRects().length > 0 &&

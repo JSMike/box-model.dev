@@ -4,7 +4,7 @@ React Strict DOM implementation of the Box Model design system.
 
 ## Overview
 
-This library provides React components built with [React Strict DOM](https://github.com/nicksaunders/react-strict-dom) for cross-platform compatibility (web, iOS, Android).
+This library provides React components built with [React Strict DOM](https://github.com/facebook/react-strict-dom) for cross-platform compatibility (web, iOS, Android).
 
 ## Status
 
@@ -108,5 +108,5 @@ npx nx test rsd
 
 ## References
 
-- [React Strict DOM](https://github.com/nicksaunders/react-strict-dom)
+- [React Strict DOM](https://github.com/facebook/react-strict-dom)
 - [StyleX Documentation](https://stylexjs.com/)

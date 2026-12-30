@@ -134,9 +134,11 @@ const config: UserConfig = {
         fs.cpSync(srcDir, path.join(outDir, 'native'), {
           recursive: true,
           filter: (source) =>
-            fs.statSync(source).isDirectory() ||
-            (/\.tsx?$/.test(source) &&
-              !/\.(spec|test|stories|web)\./.test(source)),
+            // The stylesheet entry is web only.
+            source !== path.join(srcDir, 'styles') &&
+            (fs.statSync(source).isDirectory() ||
+              (/\.tsx?$/.test(source) &&
+                !/\.(spec|test|stories|web)\./.test(source))),
         });
       },
     },
