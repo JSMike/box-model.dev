@@ -44,7 +44,12 @@ function createStack(doc: Document) {
     });
   }
 
-  const isolateTop = () => {
+  const updateStack = () => {
+    modals.forEach(({ panel }, depth) => {
+      // The overlays share a z-index of 1000, so a later one could open behind an earlier one.
+      const overlay = panel.parentElement;
+      if (overlay) overlay.style.zIndex = depth ? `${1000 + depth}` : '';
+    });
     start.remove();
     end.remove();
     modals.at(-1)?.panel.before(start);
@@ -54,14 +59,15 @@ function createStack(doc: Document) {
     // Keep the modal inside its current tree, including an element in fullscreen.
     // Inert siblings at each level prevent interaction with the rest of the page.
     let node: Element | null | undefined = modals.at(-1)?.panel.parentElement;
-    for (; node?.parentElement; node = node.parentElement) {
-      for (const sibling of node.parentElement.children) {
+    while (node && node !== doc.body) {
+      const parent = node.parentNode as Element | ShadowRoot | null;
+      for (const sibling of parent?.children ?? []) {
         if (sibling !== node && sibling instanceof HTMLElement) {
           inertBefore.set(sibling, sibling.inert);
           sibling.inert = true;
         }
       }
-      if (node.parentElement === doc.body) break;
+      node = parent instanceof ShadowRoot ? parent.host : parent;
     }
   };
 
@@ -71,7 +77,7 @@ function createStack(doc: Document) {
       event.preventDefault();
       event.stopImmediatePropagation();
       onClose();
-    } else if (event.key === 'Tab' && !panel.contains(doc.activeElement)) {
+    } else if (event.key === 'Tab' && !hasFocus(panel)) {
       // Clicking the backdrop can leave focus on the page body. Tab continues from the panel.
       panel.focus({ preventScroll: true });
     }
@@ -88,13 +94,13 @@ function createStack(doc: Document) {
       doc.removeEventListener('keydown', keydown, true);
       unlockScroll();
     }
-    isolateTop();
+    updateStack();
     if (!wasTop) return;
     if (modal.opener?.isConnected) {
       (modal.opener as HTMLElement).focus({ preventScroll: true });
     }
     const top = modals.at(-1);
-    if (top && !top.panel.contains(doc.activeElement)) {
+    if (top && !hasFocus(top.panel)) {
       top.panel.focus({ preventScroll: true });
     }
   };
@@ -110,8 +116,10 @@ function createStack(doc: Document) {
         modal.panel.contains(panel)
       );
       modals.splice(nested < 0 ? modals.length : nested, 0, modal);
-      isolateTop();
-      if (nested < 0 && !modal.panel.contains(doc.activeElement)) {
+      // The opener was in a modal that closed in the same update, which already returned focus.
+      if (!modal.opener?.isConnected) modal.opener = deepActiveElement(doc);
+      updateStack();
+      if (nested < 0 && !hasFocus(modal.panel)) {
         modal.panel.focus({ preventScroll: true });
       }
       return () => close(modal);
@@ -148,18 +156,16 @@ function focusEdge(panel: HTMLElement, last: boolean) {
   );
   if (last) elements.reverse();
   for (const element of elements) {
-    // Tab enters a group of radios at the checked one.
-    const target =
+    // Tab enters a group of radios at the checked one, unless that cannot take focus.
+    const checked =
+      isRadio(element) &&
       elements.find(
-        (other) =>
-          isRadio(element) &&
-          isRadio(other) &&
-          other.checked &&
-          other.name === element.name &&
-          other.form === element.form
-      ) ?? element;
-    target.focus();
-    if (deepActiveElement(panel.ownerDocument) === target) return;
+        (other) => isRadio(other) && other.checked && sameGroup(other, element)
+      );
+    for (const target of [checked || element, element]) {
+      target.focus();
+      if (deepActiveElement(panel.ownerDocument) === target) return;
+    }
   }
   panel.focus();
 }
@@ -173,9 +179,24 @@ function descendants(root: ParentNode): HTMLElement[] {
   );
 }
 
+function hasFocus(panel: HTMLElement) {
+  // Not the document: the panel can be in a shadow root itself.
+  const root = panel.getRootNode() as Document | ShadowRoot;
+  return panel.contains(root.activeElement);
+}
+
 function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
   const active = root.activeElement;
   return (active?.shadowRoot && deepActiveElement(active.shadowRoot)) ?? active;
+}
+
+function sameGroup(a: HTMLInputElement, b: HTMLInputElement) {
+  return (
+    a.name !== '' &&
+    a.name === b.name &&
+    a.form === b.form &&
+    a.getRootNode() === b.getRootNode()
+  );
 }
 
 function isRadio(element: Element): element is HTMLInputElement {

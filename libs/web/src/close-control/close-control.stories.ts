@@ -58,7 +58,7 @@ const meta: Docs = {
         defaultValue: 'var(--box-model-border-strong)',
       },
       '--close-control-icon-color': {
-        description: 'Stroke color of the close icon and focus ring.',
+        description: 'Stroke color of the close icon.',
         defaultValue: 'var(--box-model-text-primary)',
       },
     },

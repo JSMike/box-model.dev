@@ -58,6 +58,9 @@ const styles = css.create({
     flexDirection: 'column',
     gap: drawerTokens.bodyGap,
   },
+  spacer: {
+    flexGrow: 1,
+  },
   header: {
     display: 'flex',
     flexShrink: 0,
@@ -135,7 +138,7 @@ export function Drawer({
   children,
 }: DrawerProps) {
   const panel = useModal(open, onClose);
-  const label = explicitLabel?.trim() || title;
+  const label = explicitLabel?.trim() || title?.trim() || undefined;
   if (!open) {
     return null;
   }
@@ -163,7 +166,11 @@ export function Drawer({
       >
         {(title || showCloseControl) && (
           <html.div style={styles.header}>
-            {title ? <html.h2 style={styles.title}>{title}</html.h2> : null}
+            {title ? (
+              <html.h2 style={styles.title}>{title}</html.h2>
+            ) : (
+              <html.span style={styles.spacer} />
+            )}
             {showCloseControl ? <CloseControl label="Close drawer" onClose={onClose} /> : null}
           </html.div>
         )}

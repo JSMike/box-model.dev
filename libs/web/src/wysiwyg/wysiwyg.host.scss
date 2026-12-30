@@ -25,7 +25,7 @@
   /** Wysiwyg border color hover. */
   @include theme.custom-property('wysiwyg-border-color-hover', 'box-model-border-strong');
   /** Wysiwyg border color focus. */
-  @include theme.custom-property('wysiwyg-border-color-focus', 'box-model-border-focus');
+  @include theme.custom-property('wysiwyg-border-color-focus', 'box-model-primary-focus-ring');
   /** Wysiwyg border radius. */
   --wysiwyg-border-radius: 0;
   /** Wysiwyg border width. */

@@ -116,7 +116,7 @@ export function Dialog({
   children,
 }: DialogProps) {
   const panel = useModal(open, onClose);
-  const label = explicitLabel?.trim() || title;
+  const label = explicitLabel?.trim() || title?.trim() || undefined;
   if (!open) {
     return null;
   }

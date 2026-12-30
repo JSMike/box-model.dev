@@ -133,6 +133,13 @@ describe('dialog-box', () => {
     await nextFrame();
     expect(dialog?.getAttribute('aria-label')).to.equal('Remove member');
     expect(dialog?.ariaLabelledByElements).to.deep.equal([replacement]);
+
+    const next = document.createElement('h3');
+    next.textContent = 'Archive member';
+    replacement.after(next);
+    replacement.hidden = true;
+    await nextFrame();
+    expect(dialog?.getAttribute('aria-label')).to.equal('Archive member');
   });
 
   it('can be constructed on a server, which has no MutationObserver', () => {

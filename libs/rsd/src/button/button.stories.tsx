@@ -69,7 +69,7 @@ const meta: Docs = {
         description: 'ID of text that describes the button.',
       },
       'aria-haspopup': {
-        type: "boolean | 'menu' | 'dialog' | 'listbox' | 'tree' | 'grid'",
+        type: "'menu' | 'dialog' | 'listbox' | 'tree' | 'grid'",
         description: 'Kind of popup the button opens.',
       },
       'aria-expanded': {

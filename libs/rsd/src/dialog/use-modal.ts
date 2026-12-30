@@ -8,8 +8,10 @@ import { activateModal, getOpener } from './modal-lifecycle';
 export function useModal(open: boolean, onClose?: () => void) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
   const opener = useMemo(() => (open ? getOpener() : null), [open]);
+  useEffect(() => {
+    close.current = onClose;
+  });
   useEffect(() => {
     if (open && panel.current) {
       return activateModal(panel.current, () => close.current?.(), opener);

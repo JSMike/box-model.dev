@@ -75,6 +75,8 @@ export async function launchStorybook(library) {
             document.body.className.includes(themeClass)),
         `theme-${theme}`
       );
+      // An RSD modal locks scrolling. In a short body, axe then ignores the modal's text as clipped.
+      await page.addStyleTag({ content: 'body { min-height: 100vh }' });
       await settle(page);
     },
 

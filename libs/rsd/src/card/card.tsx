@@ -41,7 +41,7 @@ const styles = css.create({
     transitionProperty: 'box-shadow',
     transitionDuration: motionTokens.durationFast,
     transitionTimingFunction: motionTokens.easingStandard,
-    // Lets the card shrink in a row. `overflow: 'hidden'` would also cut off focus rings.
+    // Lets the card shrink in a row.
     minWidth: 0,
   },
   interactive: {
@@ -75,6 +75,8 @@ const styles = css.create({
     paddingBottom: cardTokens.padding,
     paddingLeft: cardTokens.padding,
     paddingRight: cardTokens.padding,
+    // Without padding this would cut off the focus ring of a control at the edge.
+    overflow: 'hidden',
   },
 });
 

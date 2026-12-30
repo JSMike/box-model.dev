@@ -18,6 +18,7 @@ within the current minor release.
   `--box-model-focus-ring` with a gap in `--box-model-focus-shadow`. It stands out on dark surfaces
   and colored banners, where the old ring and glow did not. Text fields and selects use a solid ring
   in `--box-model-border-focus`. The `theme.focus-ring` mixin applies the shared one elsewhere.
+  `button-box` and `wysiwyg-box` still take their color from `--box-model-primary-focus-ring`.
 - `button-box` and `link-box` show the ring for keyboard focus only, not after a click.
 - The margin layer has a slightly lighter background and dark text in both themes. This affects the
   default `banner-box`, `theme.box-model-margin-container` and `--box-model-margin-*`.

@@ -44,6 +44,8 @@ button-box {
       outline: var(--button-focus-ring-width, 3px) solid var(--button-focus-ring-color);
       outline-offset: var(--button-focus-ring-offset, 3px);
       box-shadow: var(--button-focus-ring-shadow);
+      /* Also for `aria-disabled` buttons: a faded ring is too weak on banners. */
+      opacity: 1;
       text-decoration: none;
     }
   }

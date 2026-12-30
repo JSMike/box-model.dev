@@ -26,3 +26,6 @@ BOX-74 and its reviews found these gaps outside its scope. Its checker does not 
       cannot open the tooltip from the keyboard.
 - [ ] Page content that mounts while an RSD Dialog or Drawer is open stays inert until it closes
 - [ ] `test-a11y` opens tooltips and checks them
+- [ ] Focused text fields reach 3:1 on the content and margin layers and on danger banners. Their ring
+      has one color. `text.danger` reaches 4.5:1 in a filled RSD Card, or its docs exclude it.
+- [ ] Plain links in RSD Markdown reach 4.5:1. Today authors have to use `Link`, as its docs say.

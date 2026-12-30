@@ -1,12 +1,9 @@
-import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import type { LitElement, ReactiveController } from 'lit';
 
-const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+const HEADING = ':is(h1, h2, h3, h4, h5, h6):not([role]), [role="heading"]';
 
-type OverlayHost = ReactiveControllerHost & {
-  /** Explicit accessible name. */
-  label: string;
-  renderRoot: HTMLElement | DocumentFragment;
-};
+/** `label` is the explicit accessible name. */
+type OverlayHost = LitElement & { label: string };
 
 /**
  * Names the native dialog in a component after its slotted heading, or after an explicit label.
@@ -43,7 +40,7 @@ export class OverlayName implements ReactiveController {
     this.changes.disconnect();
     for (const element of slotted) {
       this.changes.observe(element, {
-        attributeFilter: ['role'],
+        attributeFilter: ['aria-label', 'hidden', 'role'],
         characterData: true,
         childList: true,
         subtree: true,
@@ -56,7 +53,11 @@ export class OverlayName implements ReactiveController {
         ? [element]
         : Array.from(element.querySelectorAll(HEADING))
     );
-    const heading = headings.find(text) ?? headings[0];
+    // The overlay itself can still be hidden while it opens.
+    const visible = headings.filter(
+      (element) => element.closest('[hidden]')?.contains(this.host) ?? true
+    );
+    const heading = visible.find(text) ?? headings[0];
     const name =
       explicit ||
       (heading ? text(heading) : slotted.map(text).join(' ').trim());
@@ -73,5 +74,6 @@ export class OverlayName implements ReactiveController {
 }
 
 function text(element: Element) {
-  return (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const content = element.getAttribute('aria-label') || element.textContent;
+  return (content ?? '').replace(/\s+/g, ' ').trim();
 }

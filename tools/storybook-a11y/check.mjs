@@ -167,18 +167,26 @@ async function checkFocus(page, report, scope) {
     const controls = (root) =>
       Array.from(root.querySelectorAll('*')).flatMap((element) => [
         ...(element.matches(
-          'button:enabled, a[href], input:enabled:not([type="radio"]), select:enabled, textarea:enabled, summary, [contenteditable="true"]'
+          'button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, summary, [contenteditable="true"]'
         )
           ? [element]
           : []),
         ...(element.shadowRoot ? controls(element.shadowRoot) : []),
       ]);
-    return Array.from(document.querySelectorAll(selector))
-      .flatMap(controls)
+    const all = Array.from(document.querySelectorAll(selector)).flatMap(
+      controls
+    );
+    // Tab visits only one radio of a group.
+    const group = ({ type, name, form }) =>
+      type === 'radio' && name
+        ? all.filter((other) => other.name === name && other.form === form)
+        : [];
+    return all
       .filter(
         (element) =>
-          !globalThis.focusStops.has(element) &&
-          element.checkVisibility({ visibilityProperty: true })
+          ![element, ...group(element)].some((stop) =>
+            globalThis.focusStops.has(stop)
+          ) && element.checkVisibility({ visibilityProperty: true })
       )
       .map(
         ({ localName, textContent }) =>
@@ -237,7 +245,10 @@ async function tabThrough(page, key, { measure = false } = {}) {
  */
 async function measureFocusIndicator(page) {
   const box = await page.evaluate(() => {
-    globalThis.focusStop.scrollIntoView({ block: 'nearest' });
+    const { focusStop } = globalThis;
+    focusStop.scrollIntoView({ block: 'nearest' });
+    // Tab selects the text in a field, which would count as an indicator.
+    if (focusStop.selectionEnd) focusStop.setSelectionRange(0, 0);
     const { x, y, width, height } =
       globalThis.focusStop.getBoundingClientRect();
     return { x, y, width, height };
@@ -297,14 +308,15 @@ async function checkOverlay(page, opener, explicit, report) {
 
   // Read the browser's own accessibility tree. Locators do not know every way to name a dialog.
   const heading = page.locator(OVERLAY).getByRole('heading').first();
-  const expected = explicit || (await heading.textContent()).trim();
+  const expected =
+    explicit || (await heading.textContent()).replace(/\s+/g, ' ').trim();
   const session = await page.context().newCDPSession(page);
   const { nodes } = await session.send('Accessibility.getFullAXTree');
   await session.detach();
   const names = nodes
     .filter(({ role, ignored }) => !ignored && role?.value === 'dialog')
     .map(({ name }) => name?.value ?? '');
-  if (names.length !== 1 || names[0] !== expected) {
+  if (names.length !== 1 || !names[0] || names[0] !== expected) {
     report(
       `accessible name is ${JSON.stringify(names)}, expected "${expected}"`
     );

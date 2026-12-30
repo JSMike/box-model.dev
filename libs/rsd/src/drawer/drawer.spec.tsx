@@ -91,6 +91,17 @@ describe('Drawer', () => {
     tabPastStart(drawer);
     expect(document.activeElement).toBe(screen.getByLabelText('New'));
 
+    // The checked radio cannot take focus. Radios without a name are not a group.
+    screen.getByLabelText<HTMLInputElement>('New').disabled = true;
+    tabPastStart(drawer);
+    expect(document.activeElement).toBe(screen.getByLabelText('Old'));
+    for (const radio of screen.getAllByRole<HTMLInputElement>('radio')) {
+      radio.disabled = false;
+      radio.name = '';
+    }
+    tabPastStart(drawer);
+    expect(document.activeElement).toBe(screen.getByLabelText('Old'));
+
     const { host, inner } = shadowButton();
     drawer.append(host);
     tabPastStart(drawer);
@@ -129,6 +140,8 @@ describe('Drawer', () => {
 
   it('takes an explicit name, unless it is blank', () => {
     const { rerender } = render(<Drawer open aria-label="Quick settings" />);
+    expect(screen.getByRole('dialog', { name: 'Quick settings' })).toBeTruthy();
+    rerender(<Drawer open title="Settings" aria-label="Quick settings" />);
     expect(screen.getByRole('dialog', { name: 'Quick settings' })).toBeTruthy();
     rerender(<Drawer open title="Settings" aria-label=" " />);
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy();

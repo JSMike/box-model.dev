@@ -50,6 +50,7 @@ Generated: 2026-12-29
 | [BOX-75](./BOX-75/issue.md) | Close native gaps in RSD components                | high       | medium   | -          |
 | [BOX-76](./BOX-76/issue.md) | Finish package and test command cleanup            | medium     | medium   | -          |
 | [BOX-77](./BOX-77/issue.md) | Close remaining tooltip and modal a11y gaps        | medium     | medium   | -          |
+| [BOX-78](./BOX-78/issue.md) | Next.js example renders an empty page              | low/medium | high     | -          |
 
 ### Review
 
