@@ -10,6 +10,4 @@ Guidance for GitHub Copilot in this repository.
 
 ## Copilot Specific
 
-- Copilot does not run repository slash commands; follow the `.issues/` workflow manually.
-- Always create/update `issue.md`, `plan.md`, `summary-N.md`, and `summary.md` as required.
-- Update `../.issues/index.md` when creating or completing issues.
+- Issue notes are private and stay outside Git. Follow the format in `../AI-WORKFLOW.md` by hand, and never add a `.issues/` folder to the repository.
