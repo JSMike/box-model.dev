@@ -10,7 +10,7 @@ import {
   colorTextTokens,
   colorBackgroundTokens,
   motionTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type CardVariant = 'elevated' | 'outlined' | 'filled';
 

@@ -1,5 +1,5 @@
 import { css, html } from 'react-strict-dom';
-import { skeletonTokens } from '../tokens/tokens.stylex';
+import { skeletonTokens } from '../tokens.stylex';
 
 export type SkeletonWidth = 'full' | 'sm' | 'md' | 'lg';
 export type SkeletonHeight = 'sm' | 'md' | 'lg';

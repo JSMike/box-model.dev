@@ -11,7 +11,7 @@ import {
   sizeTokens,
   typographyTokens,
   spaceTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export interface CheckboxProps {
   label?: string;

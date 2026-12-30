@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { css, html } from 'react-strict-dom';
-import { spaceTokens } from '../tokens/tokens.stylex';
+import { spaceTokens } from '../tokens.stylex';
 
 export type ColumnsGap = 'sm' | 'md' | 'lg';
 export type ColumnsMinWidth = 'sm' | 'md' | 'lg';

@@ -5,7 +5,7 @@
  * Uses StyleX tokens for cross-platform compatibility.
  */
 import { css, html } from 'react-strict-dom';
-import { dividerTokens } from '../tokens/tokens.stylex';
+import { dividerTokens } from '../tokens.stylex';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
 

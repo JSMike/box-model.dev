@@ -5,7 +5,7 @@ import {
   colorTextTokens,
   sizeTokens,
   spaceTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type ToolbarGap = 'sm' | 'md' | 'lg';
 

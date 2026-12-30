@@ -1,5 +1,5 @@
 import { css, html } from 'react-strict-dom';
-import { colorTextTokens, progressTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { colorTextTokens, progressTokens, typographyTokens } from '../tokens.stylex';
 
 export interface ProgressProps {
   value?: number;

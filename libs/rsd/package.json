@@ -2,6 +2,12 @@
   "name": "@box-model/rsd",
   "version": "0.0.2",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json",
+    "./tokens.stylex": "./src/tokens.stylex.ts",
+    "./*": "./src/*/index.ts"
+  },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0",

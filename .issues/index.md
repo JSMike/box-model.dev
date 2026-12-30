@@ -52,6 +52,8 @@ Generated: 2026-09-04
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-68](./BOX-68/issue.md) | RSD Button refs and dialog-trigger accessibility        | low         | -   |
+| [BOX-67](./BOX-67/issue.md) | Browser Dialog focus and viewport behavior             | medium      | -   |
 | [BOX-22](./BOX-22/issue.md) | Native RSD package exports (reopened; session 20)      | medium      | -   |
 | [BOX-64](./BOX-64/issue.md) | Ship an agent skill with @box-model/web                | medium      | -   |
 | [BOX-62](./BOX-62/issue.md) | Establish crisp offset shadows as a surface primitive  | medium      | -   |
@@ -70,6 +72,8 @@ Generated: 2026-09-04
 
 | ID                          | Title                                                               | Completed  |
 | --------------------------- | ------------------------------------------------------------------- | ---------- |
+| [BOX-66](./BOX-66/issue.md) | SVG DiceFace for Toy Box | 2026-10-16 |
+| [BOX-71](./BOX-71/issue.md) | Support local RSD consumption in Toy Box                             | 2026-10-15 |
 | [BOX-65](./BOX-65/issue.md) | Migrate workspace to Nx 23 and refresh RSD dependencies             | 2026-08-01 |
 | [BOX-52](./BOX-52/issue.md) | Write AI-Workflow methodology blog post from LM-44 and starter repo | 2026-02-06 |
 | [BOX-51](./BOX-51/issue.md) | Migrate deprecated SafeAreaView usage to safe-area-context          | 2026-01-25 |

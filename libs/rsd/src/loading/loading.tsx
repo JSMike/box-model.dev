@@ -4,7 +4,7 @@
  * Simple animated dots placeholder (no animation on RN).
  */
 import { css, html } from 'react-strict-dom';
-import { colorTextTokens, spaceTokens } from '../tokens/tokens.stylex';
+import { colorTextTokens, spaceTokens } from '../tokens.stylex';
 
 export interface LoadingProps {
   label?: string;

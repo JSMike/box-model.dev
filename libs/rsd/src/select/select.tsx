@@ -1,13 +1,16 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ComponentProps } from 'react';
 import { css, html } from 'react-strict-dom';
-import { inputTokens, motionTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
 
 export interface SelectOption {
   label: string;
   value: string;
 }
 
-export interface SelectProps {
+export interface SelectProps extends Pick<
+  ComponentProps<typeof html.select>,
+  'id' | 'aria-label' | 'aria-describedby'
+> {
   options: ReadonlyArray<SelectOption>;
   value?: string;
   placeholder?: string;
@@ -68,10 +71,12 @@ export function Select({
   disabled,
   fullwidth,
   onChange,
+  ...controlProps
 }: SelectProps) {
   return (
     <html.div style={[styles.wrapper, fullwidth && styles.fullwidth]}>
       <html.select
+        {...controlProps}
         value={value}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
@@ -79,7 +84,8 @@ export function Select({
         onChange={
           disabled
             ? undefined
-            : (event: ChangeEvent<HTMLSelectElement>) => onChange?.(event.target.value)
+            : (event: ChangeEvent<HTMLSelectElement>) =>
+                onChange?.(event.target.value)
         }
       >
         {placeholder ? <html.option value="">{placeholder}</html.option> : null}
