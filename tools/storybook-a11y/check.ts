@@ -1,7 +1,7 @@
 /**
  * Accessibility checks for a built component Storybook.
  *
- * Usage: node tools/storybook-a11y/check.mjs <web|rsd> [story id filter]
+ * Usage: npx tsx tools/storybook-a11y/check.ts <web|rsd> [story id filter]
  *
  * Every story is checked in every theme. Canvas stories are also checked with each other value of
  * their select and boolean controls, one control at a time. Each state gets:
@@ -13,7 +13,25 @@
  */
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { launchStorybook } from './storybook.mjs';
+import type { Locator, Page } from '@playwright/test';
+import type {
+  Args,
+  PreparedStory,
+  StoryIndexEntry,
+} from 'storybook/internal/types';
+import { launchStorybook } from './storybook.js';
+
+declare global {
+  // Set in the page, by the axe script, by Storybook and by `tabThrough`.
+  var axe: typeof import('axe-core');
+  var __STORYBOOK_PREVIEW__: { currentRender: { story: PreparedStory } };
+  var focusStops: Set<Element>;
+  var focusStop: HTMLElement;
+  var focusLeft: boolean;
+}
+
+type Report = (message: string) => void;
+type Stop = { name: string; inOverlay: boolean; indicator?: number };
 
 const EXPLICIT_NAME = 'Explicit name';
 const libraries = {
@@ -31,7 +49,10 @@ const WORKERS = 6;
 const OVERLAY = 'dialog-box, drawer-box, [role="dialog"]';
 const OPEN_DIALOG = 'dialog[open], [role="dialog"]';
 
-const [library, filter = ''] = process.argv.slice(2);
+const [library, filter = ''] = process.argv.slice(2) as [
+  keyof typeof libraries,
+  string?
+];
 const { themes, explicitName } = libraries[library];
 const axeSource = await readFile(
   createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
@@ -45,7 +66,7 @@ const queue = themes.flatMap((theme) =>
     .map((story) => ({ story, theme }))
 );
 const checked = { states: 0, focusStops: 0, overlays: 0 };
-const failures = [];
+const failures: string[] = [];
 
 try {
   await Promise.all(
@@ -70,14 +91,17 @@ if (failures.length) {
   );
 }
 
-async function checkStory(page, { story, theme }) {
+async function checkStory(
+  page: Page,
+  { story, theme }: { story: StoryIndexEntry; theme: string }
+) {
   let state = '';
-  const report = (message) => {
+  const report: Report = (message) => {
     const name = `${story.title}/${story.name}${state && ` (${state})`}`;
     failures.push(`[${theme}] ${name}: ${message}`);
   };
   // Storybook does not notice errors in a custom element's own rendering.
-  const onError = (error) => report(`threw ${error.message}`);
+  const onError = (error: Error) => report(`threw ${error.message}`);
   page.on('pageerror', onError);
 
   try {
@@ -93,17 +117,21 @@ async function checkStory(page, { story, theme }) {
       await storybook.open(page, story, theme);
       await page.addScriptTag({ content: axeSource });
       await storybook.setArgs(page, story, args);
-      await checkState(page, report, args === explicitName && EXPLICIT_NAME);
+      await checkState(
+        page,
+        report,
+        args === explicitName ? EXPLICIT_NAME : ''
+      );
     }
   } catch (error) {
-    report(error.message);
+    report((error as Error).message);
   } finally {
     page.off('pageerror', onError);
   }
 }
 
 /** The open story with one select or boolean control at a time set to another value. */
-function otherStates(page) {
+function otherStates(page: Page) {
   return page.evaluate(() => {
     const { argTypes, initialArgs } =
       globalThis.__STORYBOOK_PREVIEW__.currentRender.story;
@@ -111,16 +139,23 @@ function otherStates(page) {
       // Overlays are opened through their button instead.
       if (arg === 'open') return [];
       const values =
-        options ?? (control?.type === 'boolean' ? [true, false] : []);
+        options ??
+        // The preview has turned shorthand controls into objects.
+        ((control as { type?: string })?.type === 'boolean'
+          ? [true, false]
+          : []);
       return values
         .filter((value) => value != null && value !== initialArgs[arg])
-        .map((value) => [`${arg}: ${value}`, { [arg]: value }]);
+        .map((value): [name: string, args: Args] => [
+          `${arg}: ${value}`,
+          { [arg]: value },
+        ]);
     });
   });
 }
 
 /** Returns whether the story has an overlay. */
-async function checkState(page, report, overlayName) {
+async function checkState(page: Page, report: Report, overlayName = '') {
   checked.states++;
   await checkAxe(page, report);
   await checkFocus(page, report, '#storybook-root');
@@ -135,7 +170,7 @@ async function checkState(page, report, overlayName) {
   return true;
 }
 
-async function checkAxe(page, report) {
+async function checkAxe(page: Page, report: Report) {
   const violations = await page.evaluate(async () => {
     const results = await globalThis.axe.run('#storybook-root', {
       runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
@@ -153,9 +188,9 @@ async function checkAxe(page, report) {
   for (const { id, nodes } of violations) report(`${id}: ${nodes.join(', ')}`);
 }
 
-async function checkFocus(page, report, scope) {
+async function checkFocus(page: Page, report: Report, scope: string) {
   const { stops } = await tabThrough(page, 'Tab', { measure: true });
-  for (const { name, indicator } of stops) {
+  for (const { name, indicator = 0 } of stops) {
     checked.focusStops++;
     if (!(indicator >= 1)) {
       const percent = Math.floor(indicator * 100);
@@ -164,7 +199,7 @@ async function checkFocus(page, report, scope) {
   }
 
   const skipped = await page.evaluate((selector) => {
-    const controls = (root) =>
+    const controls = (root: Element | ShadowRoot): Element[] =>
       Array.from(root.querySelectorAll('*')).flatMap((element) => [
         ...(element.matches(
           'button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, summary, [contenteditable="true"]'
@@ -177,11 +212,13 @@ async function checkFocus(page, report, scope) {
       controls
     );
     // Tab visits only one radio of a group.
-    const group = (element) =>
-      element.type === 'radio' && element.name
+    const isRadio = (element: Element): element is HTMLInputElement =>
+      element instanceof HTMLInputElement && element.type === 'radio';
+    const group = (element: Element) =>
+      isRadio(element) && element.name
         ? all.filter(
             (other) =>
-              other.type === 'radio' &&
+              isRadio(other) &&
               other.name === element.name &&
               other.form === element.form &&
               other.getRootNode() === element.getRootNode()
@@ -206,8 +243,8 @@ async function checkFocus(page, report, scope) {
  * Press a key until focus returns to an earlier stop, or leaves the page a second time. Focus moves
  * on from its last place, so the page's first stops can come after the first exit.
  */
-async function tabThrough(page, key, { measure = false } = {}) {
-  const stops = [];
+async function tabThrough(page: Page, key: string, { measure = false } = {}) {
+  const stops: Stop[] = [];
   let exits = 0;
   await page.evaluate(() => {
     globalThis.focusStops = new Set();
@@ -219,23 +256,26 @@ async function tabThrough(page, key, { measure = false } = {}) {
   });
   while (exits < 2) {
     await page.keyboard.press(key);
-    const { left, stop } = await page.evaluate((overlay) => {
-      const left = !!globalThis.focusLeft;
-      globalThis.focusLeft = false;
-      let element = document.activeElement;
-      const inOverlay = !!element?.closest(overlay);
-      while (element?.shadowRoot?.activeElement) {
-        element = element.shadowRoot.activeElement;
-      }
-      if (!element || element === document.body) return { left: true };
-      if (globalThis.focusStops.has(element)) return { left, stop: 'seen' };
-      globalThis.focusStops.add(element);
-      globalThis.focusStop = element;
-      const label =
-        element.getAttribute('aria-label') || element.textContent.trim();
-      const name = `<${element.localName}> ${label.slice(0, 40)}`;
-      return { left, stop: { inOverlay, name } };
-    }, OVERLAY);
+    const { left, stop } = await page.evaluate(
+      (overlay): { left: boolean; stop?: Stop | 'seen' } => {
+        const left = !!globalThis.focusLeft;
+        globalThis.focusLeft = false;
+        let element = document.activeElement;
+        const inOverlay = !!element?.closest(overlay);
+        while (element?.shadowRoot?.activeElement) {
+          element = element.shadowRoot.activeElement;
+        }
+        if (!element || element === document.body) return { left: true };
+        if (globalThis.focusStops.has(element)) return { left, stop: 'seen' };
+        globalThis.focusStops.add(element);
+        globalThis.focusStop = element as HTMLElement;
+        const label =
+          element.getAttribute('aria-label') || element.textContent.trim();
+        const name = `<${element.localName}> ${label.slice(0, 40)}`;
+        return { left, stop: { inOverlay, name } };
+      },
+      OVERLAY
+    );
     if (left) exits++;
     if (stop === 'seen') break;
     if (!stop) continue;
@@ -249,7 +289,7 @@ async function tabThrough(page, key, { measure = false } = {}) {
  * WCAG 2.4.13 measure: pixels that change by at least 3:1 with focus, relative to the area of a 2px
  * outline around the element.
  */
-async function measureFocusIndicator(page) {
+async function measureFocusIndicator(page: Page) {
   const box = await page.evaluate(() => {
     globalThis.focusStop.scrollIntoView({ block: 'nearest' });
     const { x, y, width, height } =
@@ -277,14 +317,16 @@ async function measureFocusIndicator(page) {
         images.map(async (image) => {
           const response = await fetch(`data:image/png;base64,${image}`);
           const bitmap = await createImageBitmap(await response.blob());
-          const context = new OffscreenCanvas(columns, rows).getContext('2d');
+          const context = new OffscreenCanvas(columns, rows).getContext(
+            '2d'
+          ) as OffscreenCanvasRenderingContext2D;
           context.drawImage(bitmap, -left, -top);
           return context.getImageData(0, 0, columns, rows).data;
         })
       );
-      const channel = (value) =>
+      const channel = (value: number) =>
         value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-      const luminance = (data, index) =>
+      const luminance = (data: Uint8ClampedArray, index: number) =>
         0.2126 * channel(data[index] / 255) +
         0.7152 * channel(data[index + 1] / 255) +
         0.0722 * channel(data[index + 2] / 255);
@@ -296,11 +338,16 @@ async function measureFocusIndicator(page) {
       }
       return changed / (4 * (width + height));
     },
-    [[blurred, focused].map((image) => image.toString('base64')), box]
+    [[blurred, focused].map((image) => image.toString('base64')), box] as const
   );
 }
 
-async function checkOverlay(page, opener, explicit, report) {
+async function checkOverlay(
+  page: Page,
+  opener: Locator,
+  explicit: string,
+  report: Report
+) {
   checked.overlays++;
   await opener.focus();
   await page.keyboard.press('Enter');
@@ -312,7 +359,8 @@ async function checkOverlay(page, opener, explicit, report) {
   // Read the browser's own accessibility tree. Locators do not know every way to name a dialog.
   const heading = page.locator(OVERLAY).getByRole('heading').first();
   const expected =
-    explicit || (await heading.textContent()).replace(/\s+/g, ' ').trim();
+    explicit ||
+    ((await heading.textContent()) ?? '').replace(/\s+/g, ' ').trim();
   const session = await page.context().newCDPSession(page);
   const { nodes } = await session.send('Accessibility.getFullAXTree');
   await session.detach();
@@ -346,12 +394,12 @@ async function checkOverlay(page, opener, explicit, report) {
 }
 
 /** Tab and Shift+Tab visit the same stops, and only in the overlay. */
-async function checkContainment(page, dialog, report) {
+async function checkContainment(page: Page, dialog: Locator, report: Report) {
   // A native dialog lets Tab through to the browser's own controls and back.
   const native = await dialog.evaluate(
     ({ localName }) => localName === 'dialog'
   );
-  const visited = [];
+  const visited: string[][] = [];
   for (const key of ['Tab', 'Shift+Tab']) {
     const { stops, exits } = await tabThrough(page, key);
     const escaped = stops.find(({ inOverlay }) => !inOverlay);

@@ -1,10 +1,22 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
-import { chromium } from '@playwright/test';
+import { chromium, type Page } from '@playwright/test';
+import type { Channel } from 'storybook/internal/channels';
+import type {
+  Args,
+  StoryIndex,
+  StoryIndexEntry,
+} from 'storybook/internal/types';
 
-const contentTypes = {
+declare global {
+  // Set by Storybook in the page.
+  var __STORYBOOK_ADDONS_CHANNEL__: Channel;
+}
+
+const contentTypes: Record<string, string> = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -15,9 +27,11 @@ const contentTypes = {
 };
 
 /** Serve a built Storybook and open it in Chromium. */
-export async function launchStorybook(library) {
+export async function launchStorybook(library: string) {
   const root = resolve('dist/storybook', library);
-  const index = JSON.parse(await readFile(join(root, 'index.json'), 'utf8'));
+  const index: StoryIndex = JSON.parse(
+    await readFile(join(root, 'index.json'), 'utf8')
+  );
 
   const server = createServer(async (request, response) => {
     try {
@@ -37,8 +51,11 @@ export async function launchStorybook(library) {
       response.writeHead(404).end('Not found');
     }
   });
-  await new Promise((listening) => server.listen(0, '127.0.0.1', listening));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  await new Promise<void>((listening) =>
+    server.listen(0, '127.0.0.1', listening)
+  );
+  const { port } = server.address() as AddressInfo;
+  const origin = `http://127.0.0.1:${port}`;
 
   const browser = await chromium.launch({
     executablePath:
@@ -56,11 +73,13 @@ export async function launchStorybook(library) {
     async newPage() {
       const page = await browser.newPage();
       page.setDefaultTimeout(10_000);
+      // tsx wraps named functions in this helper, also in code that runs in the page.
+      await page.addInitScript('globalThis.__name = (fn) => fn');
       return page;
     },
 
     /** Render a story on a fresh page load. Rejects when the story throws. */
-    async open(page, story, theme) {
+    async open(page: Page, story: StoryIndexEntry, theme: string) {
       // The accessibility add-on would otherwise start its own axe run on every render.
       const globals = `theme:${theme};a11y.manual:!true`;
       await page.goto(
@@ -87,10 +106,10 @@ export async function launchStorybook(library) {
     },
 
     /** Re-render the open story with other args. Rejects when the story throws. */
-    async setArgs(page, story, args) {
+    async setArgs(page: Page, story: StoryIndexEntry, args: Args) {
       await page.evaluate(
         ([storyId, updatedArgs]) =>
-          new Promise((done, reject) => {
+          new Promise<void>((done, reject) => {
             const channel = globalThis.__STORYBOOK_ADDONS_CHANNEL__;
             channel.once('storyRendered', done);
             // `settle` reports the error.
@@ -99,7 +118,7 @@ export async function launchStorybook(library) {
             setTimeout(() => reject(new Error('did not render')), 10_000);
             channel.emit('updateStoryArgs', { storyId, updatedArgs });
           }),
-        [story.id, args]
+        [story.id, args] as const
       );
       await settle(page);
     },
@@ -115,7 +134,7 @@ export async function launchStorybook(library) {
 }
 
 /** Custom elements render, and theme colors transition, after Storybook reports the story done. */
-async function settle(page) {
+async function settle(page: Page) {
   await page.evaluate(async () => {
     if (!document.body.classList.contains('sb-show-main')) {
       throw new Error(document.querySelector('#error-message')?.textContent);
@@ -124,9 +143,9 @@ async function settle(page) {
     for (let frame = 0; frame < 3; frame++) {
       await new Promise(requestAnimationFrame);
     }
-    const finish = (root) => {
+    const finish = (root: Document | ShadowRoot) => {
       for (const animation of root.getAnimations()) {
-        if (animation.effect.getComputedTiming().endTime !== Infinity) {
+        if (animation.effect?.getComputedTiming().endTime !== Infinity) {
           animation.finish();
         }
       }
