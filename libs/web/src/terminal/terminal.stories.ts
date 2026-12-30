@@ -146,3 +146,27 @@ export const Canvas: Story = {
     </terminal-box>
   `,
 };
+
+export const StackedContent: Story = {
+  render: () => html`
+    <section
+      style="display: grid; gap: 1rem; max-width: 48rem; padding: 1.5rem; border: 1px solid currentColor;"
+    >
+      <div>
+        <h2 style="margin: 0 0 0.5rem;">Ready to ship</h2>
+        <p style="margin: 0;">
+          A terminal can follow explanatory content without filling and
+          overflowing the complete stack.
+        </p>
+      </div>
+      <terminal-box>
+        <terminal-line-box variant="prompt"
+          >npm run build</terminal-line-box
+        >
+        <terminal-line-box variant="success"
+          >Package ready</terminal-line-box
+        >
+      </terminal-box>
+    </section>
+  `,
+};

@@ -9,7 +9,7 @@ import {
   colorFeedbackTokens,
   sizeTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type StatusIconVariant = 'info' | 'success' | 'warning' | 'danger' | 'custom';
 

@@ -1,4 +1,5 @@
 import type { StoryObj } from '@storybook/react';
+import { html } from 'react-strict-dom';
 import type { Docs } from '@box-model/storybook-utils';
 import { Banner, type BannerVariant } from './banner';
 import { Button } from '../button';

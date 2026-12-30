@@ -10,7 +10,7 @@ import { css, html } from 'react-strict-dom';
 import {
   typographyRolesTokens,
   colorTextTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export interface MarkdownProps {
   /** Content to render (pre-rendered HTML or text on web, React nodes on native) */

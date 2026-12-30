@@ -1,5 +1,5 @@
 import { css, html } from 'react-strict-dom';
-import { spaceTokens, typographyTokens, colorTextTokens } from '../tokens/tokens.stylex';
+import { spaceTokens, typographyTokens, colorTextTokens } from '../tokens.stylex';
 import { Toolbar } from '../toolbar';
 import { Textarea } from '../textarea';
 

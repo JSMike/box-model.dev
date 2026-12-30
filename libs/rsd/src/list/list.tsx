@@ -1,5 +1,5 @@
 import { css, html } from 'react-strict-dom';
-import { listTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { listTokens, typographyTokens } from '../tokens.stylex';
 
 export interface ListProps {
   ordered?: boolean;

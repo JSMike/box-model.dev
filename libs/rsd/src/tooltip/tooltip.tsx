@@ -1,5 +1,5 @@
 import { css, html } from 'react-strict-dom';
-import { tooltipTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { tooltipTokens, typographyTokens } from '../tokens.stylex';
 
 export interface TooltipProps {
   label: string;

@@ -25,6 +25,9 @@ Real-browser AXE testing during Angular CEM integration found contrast failures 
 
 The 0.0.1 pre-release audit additionally found failures in link, Markdown link/CTA, tag, and
 informational terminal-line examples. These are part of the same default-token contract.
+An external RSD consumer later reproduced a Tag regression: warning resolved to 4.37:1 and danger
+to 3.23:1. The issue remains active until the shared generated Web/RSD outputs and consumer-level
+browser Axe checks confirm the corrected semantic feedback surfaces.
 Visual review later found that terminal success text was indistinguishable from primary text and
 that all terminal glyphs used the prompt color regardless of variant.
 

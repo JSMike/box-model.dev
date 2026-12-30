@@ -3,7 +3,6 @@
 
 :host {
   display: block;
-  height: 100%;
   /** Terminal padding. */
   --terminal-padding: #{tokens.$space-scale-200};
   /** Terminal gap. */

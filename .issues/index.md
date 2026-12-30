@@ -1,18 +1,18 @@
 # Issue Index
 
-Generated: 2026-07-25
+Generated: 2026-12-29
 
 ## By Status
 
 ### In Progress
 
-| ID                          | Title                                               | Complexity | Blocked By |
-| --------------------------- | --------------------------------------------------- | ---------- | ---------- |
-| [BOX-41](./BOX-41/issue.md) | Align RSD screens/components with web reference     | low/medium | -          |
-| [BOX-39](./BOX-39/issue.md) | Fix RSD strict-dom type errors                      | low/medium | -          |
-| [BOX-37](./BOX-37/issue.md) | Configure Expo web for React Strict DOM             | low/medium | -          |
-| [BOX-35](./BOX-35/issue.md) | Mirror remaining web components into @box-model/rsd | low/medium | BOX-22     |
-| [BOX-16](./BOX-16/issue.md) | Issue tracking & task orchestration structure       | high       | -          |
+| ID                          | Title                                                | Complexity | Blocked By |
+| --------------------------- | ---------------------------------------------------- | ---------- | ---------- |
+| [BOX-41](./BOX-41/issue.md) | Align RSD screens/components with web reference      | low/medium | -          |
+| [BOX-39](./BOX-39/issue.md) | Fix RSD strict-dom type errors                       | low/medium | -          |
+| [BOX-37](./BOX-37/issue.md) | Configure Expo web for React Strict DOM              | low/medium | -          |
+| [BOX-35](./BOX-35/issue.md) | Mirror remaining web components into @box-model/rsd  | low/medium | BOX-22     |
+| [BOX-16](./BOX-16/issue.md) | Issue tracking & task orchestration structure        | high       | -          |
 
 ### Ready
 
@@ -38,18 +38,28 @@ Generated: 2026-07-25
 
 ### Backlog
 
-| ID                          | Title                                          | Complexity | Priority | Blocked By |
-| --------------------------- | ---------------------------------------------- | ---------- | -------- | ---------- |
-| [BOX-18](./BOX-18/issue.md) | AI Workflow Orchestration Enhancements         | high       | high     | BOX-16     |
-| [BOX-43](./BOX-43/issue.md) | Add GitHub workflows for build/deploy/publish  | low/medium | medium   | -          |
-| [BOX-44](./BOX-44/issue.md) | Update web library to bundle CDN targets       | low/medium | medium   | -          |
-| [BOX-17](./BOX-17/issue.md) | External issue sync via MCP                    | high       | medium   | BOX-16     |
-| [BOX-40](./BOX-40/issue.md) | Add platform-specific CloseControl SVG support | low/medium | medium   | -          |
+| ID                          | Title                                              | Complexity | Priority | Blocked By |
+| --------------------------- | -------------------------------------------------- | ---------- | -------- | ---------- |
+| [BOX-18](./BOX-18/issue.md) | AI Workflow Orchestration Enhancements             | high       | high     | BOX-16     |
+| [BOX-43](./BOX-43/issue.md) | Add GitHub workflows for build/deploy/publish      | low/medium | medium   | -          |
+| [BOX-44](./BOX-44/issue.md) | Update web library to bundle CDN targets           | low/medium | medium   | -          |
+| [BOX-17](./BOX-17/issue.md) | External issue sync via MCP                        | high       | medium   | BOX-16     |
+| [BOX-40](./BOX-40/issue.md) | Add platform-specific CloseControl SVG support     | low/medium | medium   | -          |
+| [BOX-69](./BOX-69/issue.md) | Align RSD composition APIs with Web slot semantics | high       | high     | -          |
+| [BOX-70](./BOX-70/issue.md) | Add a cross-platform RSD runtime theme provider    | high       | high     | -          |
+| [BOX-74](./BOX-74/issue.md) | Close RSD accessibility and test gaps              | medium     | high     | -          |
+| [BOX-75](./BOX-75/issue.md) | Close native gaps in RSD components                | high       | medium   | -          |
+| [BOX-76](./BOX-76/issue.md) | Finish package and test command cleanup            | medium     | medium   | -          |
 
 ### Review
 
 | ID                          | Title                                                  | Complexity  | PR  |
 | --------------------------- | ------------------------------------------------------ | ----------- | --- |
+| [BOX-73](./BOX-73/issue.md) | Reconcile BoxModel branches after the Toy Box work     | medium      | -   |
+| [BOX-72](./BOX-72/issue.md) | Let terminal-box size naturally in stacked layouts     | low         | -   |
+| [BOX-68](./BOX-68/issue.md) | RSD Button refs and dialog-trigger accessibility        | low         | -   |
+| [BOX-67](./BOX-67/issue.md) | Browser Dialog focus and viewport behavior             | medium      | -   |
+| [BOX-22](./BOX-22/issue.md) | Native RSD package exports (reopened; session 20)      | medium      | -   |
 | [BOX-64](./BOX-64/issue.md) | Ship an agent skill with @box-model/web                | medium      | -   |
 | [BOX-62](./BOX-62/issue.md) | Establish crisp offset shadows as a surface primitive  | medium      | -   |
 | [BOX-63](./BOX-63/issue.md) | Refresh Vite showcase with Box Model surfaces          | medium      | -   |
@@ -67,6 +77,9 @@ Generated: 2026-07-25
 
 | ID                          | Title                                                               | Completed  |
 | --------------------------- | ------------------------------------------------------------------- | ---------- |
+| [BOX-66](./BOX-66/issue.md) | SVG DiceFace for Toy Box (moved to Toy Box)                         | 2026-10-16 |
+| [BOX-71](./BOX-71/issue.md) | Support local RSD consumption in Toy Box                             | 2026-10-15 |
+| [BOX-65](./BOX-65/issue.md) | Migrate workspace to Nx 23 and refresh RSD dependencies             | 2026-08-01 |
 | [BOX-52](./BOX-52/issue.md) | Write AI-Workflow methodology blog post from LM-44 and starter repo | 2026-02-06 |
 | [BOX-51](./BOX-51/issue.md) | Migrate deprecated SafeAreaView usage to safe-area-context          | 2026-01-25 |
 | [BOX-50](./BOX-50/issue.md) | Regenerate Expo Android project to remove EdgeToEdge theme          | 2026-01-25 |
@@ -84,5 +97,4 @@ Generated: 2026-07-25
 | [BOX-25](./BOX-25/issue.md) | Clarify Codex workflow quickstart                                   | 2026-01-24 |
 | [BOX-24](./BOX-24/issue.md) | Make AI workflow docs tool-agnostic                                 | 2026-01-24 |
 | [BOX-23](./BOX-23/issue.md) | Add Codex slash command docs                                        | 2026-01-24 |
-| [BOX-22](./BOX-22/issue.md) | Scaffold @box-model/rsd library                                     | 2026-01-24 |
 | [BOX-20](./BOX-20/issue.md) | Rename @box-model/ui to @box-model/web                              | 2026-01-24 |

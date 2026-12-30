@@ -1,10 +1,10 @@
 import { css, html } from 'react-strict-dom';
-import { Linking, Platform } from 'react-native';
+import { isNative, openURL } from '../utils/linking';
 import {
   colorTokens,
   colorTextTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type LinkVariant = 'primary' | 'secondary' | 'tertiary';
 export type LinkSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -105,11 +105,10 @@ export function Link({
   rel,
 }: LinkProps) {
   const sharedStyle = [styles.base, variantStyles[variant], sizeStyles[size]];
-  const isNative = Platform.OS !== 'web';
   const handlePress = () => {
     onClick?.();
     if (href) {
-      void Linking.openURL(href);
+      openURL(href);
     }
   };
 

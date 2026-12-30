@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { css, html } from 'react-strict-dom';
-import { inputTokens, motionTokens, typographyTokens } from '../tokens/tokens.stylex';
+import { inputTokens, motionTokens, typographyTokens } from '../tokens.stylex';
 
 export interface TextareaProps {
   value?: string;

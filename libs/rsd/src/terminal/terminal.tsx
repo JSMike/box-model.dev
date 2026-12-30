@@ -13,7 +13,7 @@ import {
   sizeTokens,
   typographyRolesTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 // ============ Terminal ============
 

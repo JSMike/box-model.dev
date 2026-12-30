@@ -8,9 +8,19 @@ import * as ButtonStories from './button.stories';
 
 A box for your buttons—React Strict DOM edition.
 
+Use `primary` for the main action, `secondary` for supporting actions, and
+`ghost` for the tertiary treatment. Use `navigation` for header actions that
+mirror box-model.dev's links: underlined text, a transparent background and a
+subtle hover surface. It uses compact navigation padding, with a 44 px tap
+target at the default medium size. Small and large keep their usual font and
+minimum height. Dialog and disclosure triggers accept
+`aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-label` and
+`aria-describedby`. Use `buttonRef` to restore focus to a button trigger;
+it is ignored when `href` renders a web link.
+
 <Source
   dark={true}
-  format='dedent'
+  format="dedent"
   language="tsx"
   code={`
     import { Button } from '@box-model/rsd/button';

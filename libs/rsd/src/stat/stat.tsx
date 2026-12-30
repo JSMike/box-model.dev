@@ -11,7 +11,7 @@ import {
   typographyRolesTokens,
   typographyTokens,
   colorBackgroundTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type StatTrend = 'neutral' | 'up' | 'down';
 

@@ -80,7 +80,7 @@ export const buttonTokens = css.defineVars({
 ### In libs/rsd (React Strict DOM)
 
 ```typescript
-import { buttonTokens } from '@box-model/tokens/tokens.stylex';
+import { buttonTokens } from '../tokens.stylex';
 
 const styles = css.create({
   base: {
@@ -106,4 +106,4 @@ const styles = css.create({
 
 - **Always rebuild tokens** after changes: `npx nx build tokens`
 - **StyleX file extension**: Output is `.stylex.ts` (used by StyleX module resolution)
-- **libs/rsd imports**: Must use the built output from `dist/libs/tokens/`
+- **libs/rsd imports**: Components use `src/tokens.stylex.ts`, the generated snapshot copied from `dist/libs/tokens/` by both token build targets. Do not edit this snapshot by hand. Source consumers can use the checked-in snapshot before building the token workspace.

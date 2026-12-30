@@ -5,7 +5,7 @@ import {
   sizeTokens,
   spaceTokens,
   typographyTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export interface RadioOption {
   label: string;

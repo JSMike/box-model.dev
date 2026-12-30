@@ -23,7 +23,7 @@ React Strict DOM component library providing cross-platform UI components for we
 ```tsx
 // libs/rsd/src/<component>/<component>.tsx
 import { css, html } from 'react-strict-dom';
-import { componentTokens } from '../tokens/tokens.stylex';
+import { componentTokens } from '../tokens.stylex';
 
 export interface ComponentProps {
   children: React.ReactNode;
@@ -166,5 +166,5 @@ describe('Component', () => {
 Design tokens are defined as StyleX variables in `libs/rsd/src/tokens.stylex.ts`. These are generated from Style Dictionary and imported into each component:
 
 ```tsx
-import { buttonTokens, cardTokens } from '../tokens/tokens.stylex';
+import { buttonTokens, cardTokens } from '../tokens.stylex';
 ```

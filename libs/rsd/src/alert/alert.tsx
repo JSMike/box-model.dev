@@ -11,7 +11,7 @@ import {
   sizeTokens,
   spaceTokens,
   typographyRolesTokens,
-} from '../tokens/tokens.stylex';
+} from '../tokens.stylex';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'danger';
 
