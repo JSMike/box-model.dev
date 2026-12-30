@@ -85,6 +85,9 @@ npx nx run-many -t test
 # Accessibility: axe, focus and overlays in the built Storybook (web, rsd)
 npx nx test-a11y <project>
 
+# Next.js example in a browser, from its production build
+npx nx e2e box-model-rsd-nextjs-e2e
+
 # Lint
 npx nx lint <project>
 npx nx run-many -t lint
