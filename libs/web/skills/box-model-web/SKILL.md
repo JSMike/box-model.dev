@@ -4,7 +4,7 @@ description: Build, review, or troubleshoot accessible interfaces using the @box
 metadata:
   type: core
   library: '@box-model/web'
-  library_version: '0.0.2'
+  library_version: '0.0.1'
 ---
 
 # Box Model Web

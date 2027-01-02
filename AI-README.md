@@ -63,6 +63,7 @@ import { buttonTokens } from '@box-model/tokens';
 - Do not stage/unstage files automatically unless asked
 - Commit format: `feat(rsd/button): add success variant`
 - Run format, lint, test before PRs
+- A PR that changes `@box-model/web` or `@box-model/rsd` for its users, design tokens included, adds a changeset. See `.changeset/README.md`. Do not edit their versions or changelogs by hand.
 
 ### Nx Guidelines
 
