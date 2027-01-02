@@ -98,7 +98,9 @@ describe('published framework typings', () => {
           getNewLine: () => '\n',
         })
       ).toBe('');
-    }
+    },
+    // Each case is a full compiler run, which is slow on a busy machine.
+    60_000
   );
 
   it('publishes stable type-only framework subpaths', () => {

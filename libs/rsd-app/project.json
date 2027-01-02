@@ -13,6 +13,9 @@
     "build": {
       "dependsOn": ["build-lib", "build-storybook"]
     },
+    "typecheck": {
+      "dependsOn": ["^build-lib"]
+    },
     "build-lib": {
       "executor": "@nx/vite:build",
       "outputs": [

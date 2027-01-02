@@ -15,16 +15,17 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:3000';
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  ...nxE2EPreset(__filename, { testDir: './src' }),
+  ...nxE2EPreset(import.meta.filename, { testDir: './src' }),
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL,
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  /* Run your local dev server before starting the tests */
+  /* Build the app and serve the result before starting the tests */
   webServer: {
-    command: 'npx nx run box-model-rsd-nextjs:dev',
+    command: 'npx nx run box-model-rsd-nextjs:start',
+    timeout: 180_000,
     url: 'http://localhost:3000',
     reuseExistingServer: true,
     cwd: workspaceRoot,

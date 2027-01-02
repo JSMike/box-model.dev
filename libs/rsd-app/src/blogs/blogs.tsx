@@ -1,5 +1,4 @@
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { css, html } from 'react-strict-dom';
@@ -30,12 +29,28 @@ const styles = css.create({
     flexDirection: 'column',
     gap: spaceTokens.stackXl,
   },
-  pagePadding: (padding: number) => ({
-    paddingTop: padding,
-    paddingBottom: padding,
-    paddingLeft: padding,
-    paddingRight: padding,
-  }),
+  pagePadding: {
+    paddingTop: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingBottom: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingLeft: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingRight: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+  },
   header: {
     display: 'flex',
     flexDirection: 'column',
@@ -95,16 +110,13 @@ export function BlogsScreen() {
   const navigation = useNavigation<
     NativeStackNavigationProp<RootStackParamList, 'Blogs'>
   >();
-  const { width } = useWindowDimensions();
-  const pagePadding =
-    width >= 960 ? 40 : width >= 720 ? 32 : 24;
   const sortedPosts = [...blogPosts].sort(
     (a, b) => parseBlogDate(b.date).getTime() - parseBlogDate(a.date).getTime()
   );
 
   return (
     <AppShell activeRoute="Blogs">
-      <html.main style={[styles.page, styles.pagePadding(pagePadding)]}>
+      <html.main style={[styles.page, styles.pagePadding]}>
         <html.section aria-labelledby="blog-page-title">
           <html.header style={styles.header}>
             <html.h1 id="blog-page-title" style={styles.title}>

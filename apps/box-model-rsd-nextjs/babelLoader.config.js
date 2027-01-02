@@ -26,6 +26,10 @@ const plugins = presetPlugins.map((entry) => {
       entry[0],
       {
         ...existingOptions,
+        // Babel writes the CSS here and SWC the class names in next.config.mjs. These
+        // options default differently in the two, and then the names do not match.
+        enableDebugClassNames: false,
+        enableMediaQueryOrder: true,
         unstable_moduleResolution: {
           type: 'commonJS',
           rootDir: workspaceRoot,

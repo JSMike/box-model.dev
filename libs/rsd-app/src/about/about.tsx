@@ -1,5 +1,4 @@
 import React from 'react';
-import { useWindowDimensions } from 'react-native';
 import { css, html } from 'react-strict-dom';
 
 import { Markdown } from '@box-model/rsd/markdown';
@@ -65,12 +64,28 @@ const styles = css.create({
     flexDirection: 'column',
     gap: spaceTokens.stackXl,
   },
-  pagePadding: (padding: number) => ({
-    paddingTop: padding,
-    paddingBottom: padding,
-    paddingLeft: padding,
-    paddingRight: padding,
-  }),
+  pagePadding: {
+    paddingTop: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingBottom: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingLeft: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+    paddingRight: {
+      default: 24,
+      '@media (min-width: 720px)': 32,
+      '@media (min-width: 960px)': 40,
+    },
+  },
   hero: {
     display: 'flex',
     flexDirection: 'column',
@@ -108,13 +123,10 @@ const styles = css.create({
 });
 
 export function AboutScreen() {
-  const { width } = useWindowDimensions();
-  const pagePadding =
-    width >= 960 ? 40 : width >= 720 ? 32 : 24;
 
   return (
     <AppShell activeRoute="About">
-      <html.main style={[styles.page, styles.pagePadding(pagePadding)]}>
+      <html.main style={[styles.page, styles.pagePadding]}>
         <html.section style={styles.hero}>
           <html.p style={styles.eyebrow}>About Box Model UI</html.p>
           <html.h1 style={styles.title}>Building boxes</html.h1>
